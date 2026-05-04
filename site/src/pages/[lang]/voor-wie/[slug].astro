@@ -1,0 +1,317 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import FaqList from '../../../components/FaqList.astro';
+import SlotCta from '../../../components/SlotCta.astro';
+import HeroImage from '../../../components/HeroImage.astro';
+import { SITUATIONS, SERVICES, SITE, whatsappLink } from '../../../data/site';
+import { LANGS, I18N, type Lang } from '../../../data/i18n';
+import { SITUATIONS_I18N, SERVICES_I18N } from '../../../data/services-i18n';
+import { SITUATION_PAGE_STRINGS } from '../../../data/content-strings';
+import { getSituationsContent } from '../../../data/situations-content/index';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    for (const situation of SITUATIONS) {
+      paths.push({ params: { lang, slug: situation.slug }, props: { lang, situation } });
+    }
+  }
+  return paths;
+}
+
+const { lang, situation } = Astro.props as { lang: Lang; situation: typeof SITUATIONS[number] };
+const t = I18N[lang];
+const sps = SITUATION_PAGE_STRINGS[lang];
+const i18n = SITUATIONS_I18N[lang][situation.slug];
+const content = getSituationsContent(lang)[situation.slug];
+
+if (!content) throw new Error(`Geen content voor ${lang}/${situation.slug}`);
+
+const heroImages: Record<string, { id: string; alt: string; width: number; height: number }> = {
+  'buitenlandse-investeerders': { id: 'hero-02-inversores', alt: i18n.title, width: 2000, height: 1200 },
+  ondernemingen: { id: 'hero-03-empresas', alt: i18n.title, width: 2000, height: 1200 },
+  'internationale-residenten': { id: 'hero-04-residentes', alt: i18n.title, width: 2000, height: 1200 },
+};
+const heroImage = heroImages[situation.slug];
+
+const linkedServices = content.s3Items.map((item) => {
+  const svc = SERVICES.find((s) => s.slug === item.serviceSlug);
+  if (!svc) return null;
+  const svcI18n = SERVICES_I18N[lang][svc.slug];
+  return { ...svc, ...svcI18n, lead: item.lead };
+}).filter((s): s is NonNullable<typeof s> => s !== null);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: content.s4.map((qa) => ({
+    '@type': 'Question',
+    name: qa.question,
+    acceptedAnswer: { '@type': 'Answer', text: qa.answer },
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: `${SITE.url}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: t.voorWie, item: `${SITE.url}/${lang}/voor-wie/` },
+    { '@type': 'ListItem', position: 3, name: i18n.title, item: `${SITE.url}/${lang}/voor-wie/${situation.slug}/` },
+  ],
+};
+---
+
+<Layout
+  lang={lang}
+  title={i18n.title}
+  metaTitle={i18n.metaTitle}
+  description={i18n.metaDescription}
+  pathname={`voor-wie/${situation.slug}/`}
+  ogImage="og-02-diensten.png"
+  whatsappMessage={content.s8.whatsappMessage}
+  jsonLd={[JSON.stringify(faqSchema), JSON.stringify(breadcrumbSchema)]}
+>
+  <section class="situation-hero">
+    <div class="container">
+      <Breadcrumb items={[
+        { label: t.home, href: `/${lang}/` },
+        { label: t.voorWie, href: `/${lang}/voor-wie/` },
+        { label: i18n.title },
+      ]} />
+      <div class="situation-hero-grid">
+        <div class="situation-hero-text">
+          <p class="eyebrow">{t.voorWie} · {i18n.title}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h1 class="situation-h1">{content.h1}</h1>
+          <p class="situation-subkop">{content.subkop}</p>
+          <div class="situation-cta-row">
+            <a href={`/${lang}/contact/#booking-tba`} class="btn btn-primary">{t.reserveerCta}</a>
+            <a href={whatsappLink(content.s8.whatsappMessage)} class="link-arrow" target="_blank" rel="noopener">
+              {t.whatsappPraat} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+        <div class="situation-hero-image">
+          <HeroImage id={heroImage.id} alt={heroImage.alt} width={heroImage.width} height={heroImage.height} priority={true} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="situation-dossier section-lg" data-reveal>
+    <div class="container">
+      <div class="situation-dossier-inner">
+        <div class="situation-dossier-header">
+          <p class="eyebrow">{sps.s2Eyebrow}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h2 class="situation-dossier-heading">{sps.s2Heading}</h2>
+          <p class="situation-dossier-intro">{content.s2Intro}</p>
+        </div>
+        <div class="situation-dossier-diagram">
+          <div class="situation-dossier-center" aria-hidden="true">
+            <span class="situation-dossier-center-text">{sps.s2Center}</span>
+          </div>
+          <ol class="situation-dossier-list">
+            {content.s2Disciplines.map((d, i) => (
+              <li class="situation-dossier-item">
+                <span class="situation-dossier-numeral" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="situation-dossier-text">{d}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="situation-disciplines section" data-reveal>
+    <div class="container">
+      <div class="situation-disciplines-header">
+        <p class="eyebrow">{sps.s3Eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="situation-disciplines-heading">{sps.s3Heading}</h2>
+      </div>
+      <div class="situation-disciplines-grid">
+        {linkedServices.map((svc) => (
+          <a href={`/${lang}/diensten/${svc.slug}/`} class="card situation-discipline-card">
+            <span class="service-numeral" aria-hidden="true">{svc.numeral}</span>
+            <span class="rule-ocre" aria-hidden="true"></span>
+            <h3 class="service-title">{svc.title}</h3>
+            <p class="situation-discipline-lead">{svc.lead}</p>
+            <span class="link-arrow card-reveal">
+              {t.naarDienstpagina} <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <FaqList eyebrow={sps.s4Eyebrow} heading={sps.s4Heading} items={content.s4} />
+
+  <section class="situation-whitepaper section" data-reveal>
+    <div class="container">
+      {content.s5Variant === 'available' ? (
+        <div class="situation-wp-grid">
+          <div class="situation-wp-cover">
+            <img src="/assets/covers/whitepaper-cover.svg" alt="Whitepaper" width="450" height="600" loading="lazy" decoding="async" class="whitepaper-cover-tilt" />
+          </div>
+          <div class="situation-wp-text">
+            <p class="eyebrow">{sps.s5EyebrowAvailable}</p>
+            <span class="rule-ocre" aria-hidden="true"></span>
+            <h2 class="situation-wp-heading">{sps.s5HeadingAvailable}</h2>
+            <p class="situation-wp-body">{content.s5Body}</p>
+            <a href={`/${lang}/kennis/gids-investeren-valencia/`} class="btn btn-primary situation-wp-cta">{sps.s5CtaAvailable}</a>
+          </div>
+        </div>
+      ) : (
+        <div class="situation-wp-upcoming">
+          <p class="eyebrow">{sps.s5EyebrowUpcoming}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h2 class="situation-wp-heading">{i18n.title}</h2>
+          <p class="situation-wp-body">{content.s5Body}</p>
+          <form class="situation-wp-form" method="POST" action="https://formspree.io/f/YOUR_FORM_ID">
+            <p class="form-todo-note"><strong>TODO-OPDRACHTGEVER:</strong> Formspree-formulier-ID.</p>
+            <div class="situation-wp-form-row">
+              <input type="email" name="email" required placeholder={sps.s5UpcomingPlaceholder} aria-label="Email" class="form-input" />
+              <button type="submit" class="btn btn-primary">{sps.s5CtaUpcoming}</button>
+            </div>
+            <input type="hidden" name="_subject" value={`Whitepaper-aankondiging: ${i18n.title}`} />
+            <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+          </form>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="situation-case" data-reveal>
+    <div class="container">
+      <div class="situation-case-inner">
+        <p class="eyebrow eyebrow--on-dark">{sps.s6Eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="situation-case-title">{content.s6.title}</h2>
+        <p class="situation-case-body">{content.s6.body}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="situation-advisors section" data-reveal>
+    <div class="container">
+      <div class="situation-advisors-grid">
+        <div class="situation-advisors-text">
+          <p class="eyebrow">{sps.s7Eyebrow}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h2 class="situation-advisors-heading">{content.s7.heading}</h2>
+          <p class="situation-advisors-body">{content.s7.subkop}</p>
+        </div>
+        <div class="situation-advisors-portraits">
+          <figure class="situation-advisor-card">
+            <img src="/assets/team/team-iv.svg" alt="[TODO portret]" width="320" height="400" loading="lazy" class="situation-advisor-img" />
+            <figcaption>
+              <p class="team-name">[TODO]</p>
+              <p class="team-role">[TODO]</p>
+              <p class="team-langs">ES · EN · NL</p>
+            </figcaption>
+          </figure>
+          <figure class="situation-advisor-card">
+            <img src="/assets/team/team-v.svg" alt="[TODO portret]" width="320" height="400" loading="lazy" class="situation-advisor-img" />
+            <figcaption>
+              <p class="team-name">[TODO]</p>
+              <p class="team-role">[TODO]</p>
+              <p class="team-langs">ES · CA · DE</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SlotCta
+    lang={lang}
+    eyebrow={`${sps.s8Eyebrow} · ${i18n.title}`}
+    heading={content.s8.heading}
+    body={content.s8.subkop}
+    whatsappMessage={content.s8.whatsappMessage}
+  />
+</Layout>
+
+<style>
+  .situation-hero { padding-block: 3rem 4rem; background-color: var(--color-limestone); border-bottom: 1px solid var(--color-dust); }
+  @media (min-width: 1024px) { .situation-hero { padding-block: 4rem 6rem; } }
+  .situation-hero-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .situation-hero-grid { grid-template-columns: 1.2fr 1fr; gap: 4rem; } }
+  .situation-hero-text { display: flex; flex-direction: column; gap: 1.5rem; }
+  .situation-h1 { font-family: var(--font-display); font-weight: 300; font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--color-ink); margin: 0; max-width: 22ch; font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50; }
+  @media (min-width: 768px) { .situation-h1 { font-size: 2.5rem; } }
+  @media (min-width: 1024px) { .situation-h1 { font-size: 3rem; } }
+  .situation-subkop { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); max-width: 60ch; margin: 0; }
+  @media (min-width: 1024px) { .situation-subkop { font-size: 1.1875rem; } }
+  .situation-cta-row { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; margin-top: 1rem; }
+  @media (min-width: 640px) { .situation-cta-row { flex-direction: row; align-items: center; gap: 1.5rem; } }
+  .situation-hero-image { width: 100%; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 5/3; }
+  .situation-hero-image :global(.hero-image), .situation-hero-image :global(.hero-image img) { width: 100%; height: 100%; object-fit: cover; }
+  .situation-dossier { background-color: var(--color-paper); }
+  .situation-dossier-inner { max-width: 1000px; margin-inline: auto; }
+  .situation-dossier-header { text-align: center; margin-block-end: 4rem; display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+  .situation-dossier-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 22ch; }
+  @media (min-width: 1024px) { .situation-dossier-heading { font-size: 2.5rem; } }
+  .situation-dossier-intro { font-size: 1.0625rem; line-height: 1.65; color: var(--color-ink); max-width: 62ch; }
+  .situation-dossier-diagram { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .situation-dossier-diagram { grid-template-columns: 1fr 1.5fr; gap: 4rem; } }
+  .situation-dossier-center { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; max-width: 280px; margin-inline: auto; background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: 50%; text-align: center; padding: 2rem; }
+  .situation-dossier-center-text { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; color: var(--color-ink); font-variation-settings: 'opsz' 60, 'wght' 400; }
+  @media (min-width: 1024px) { .situation-dossier-center-text { font-size: 1.75rem; } }
+  .situation-dossier-list { display: flex; flex-direction: column; gap: 1rem; list-style: none; padding: 0; margin: 0; }
+  .situation-dossier-item { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: baseline; padding-block: 1rem; border-block-end: 1px solid var(--color-dust); }
+  .situation-dossier-item:last-child { border-block-end: 0; }
+  .situation-dossier-numeral { font-family: var(--font-display); font-weight: 300; font-size: 1.25rem; color: var(--color-ocre); line-height: 1; font-variation-settings: 'opsz' 60, 'wght' 300; }
+  .situation-dossier-text { font-size: 1rem; line-height: 1.5; color: var(--color-ink); }
+  .situation-disciplines { background-color: var(--color-limestone); }
+  .situation-disciplines-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .situation-disciplines-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .situation-disciplines-heading { font-size: 2.25rem; } }
+  .situation-disciplines-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 640px) { .situation-disciplines-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .situation-disciplines-grid { grid-template-columns: repeat(3, 1fr); } }
+  .situation-discipline-card { background-color: var(--color-paper); background-image: none; background-size: auto; color: var(--color-ink); padding: 2rem; height: 100%; }
+  .situation-discipline-lead { font-size: 0.9375rem; line-height: 1.55; color: var(--color-shadow); margin: 0 0 1.5rem 0; flex: 1; }
+  .service-numeral { font-family: var(--font-display); font-weight: 300; font-size: 1.75rem; line-height: 1; color: var(--color-ocre); font-variation-settings: 'opsz' 144, 'wght' 300; }
+  .service-title { font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--color-ink); margin: 1rem 0 0.75rem 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .situation-whitepaper { background-color: var(--color-paper); }
+  .situation-wp-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; max-width: 1000px; margin-inline: auto; }
+  @media (min-width: 1024px) { .situation-wp-grid { grid-template-columns: 1fr 1.5fr; } }
+  .whitepaper-cover-tilt { width: 100%; max-width: 320px; height: auto; margin-inline: auto; transform: rotate(-3deg); transition: transform var(--duration-slow) var(--ease-out); }
+  .whitepaper-cover-tilt:hover { transform: rotate(-1.5deg); }
+  @media (prefers-reduced-motion: reduce) { .whitepaper-cover-tilt { transform: none; } }
+  .situation-wp-text { display: flex; flex-direction: column; gap: 1rem; }
+  .situation-wp-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 24ch; }
+  @media (min-width: 1024px) { .situation-wp-heading { font-size: 2.25rem; } }
+  .situation-wp-body { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); }
+  .situation-wp-cta { align-self: flex-start; }
+  .situation-wp-upcoming { max-width: 640px; margin-inline: auto; text-align: left; display: flex; flex-direction: column; gap: 1rem; padding: 2.5rem; background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); }
+  .situation-wp-form-row { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+  @media (min-width: 480px) { .situation-wp-form-row { flex-direction: row; } .situation-wp-form-row .form-input { flex: 1; } }
+  .form-input { background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); padding: 0.875rem 1rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.4; color: var(--color-ink); }
+  .form-todo-note { background-color: var(--color-paper); border-left: 3px solid var(--color-ocre); padding: 0.75rem 1rem; font-size: 0.8125rem; color: var(--color-shadow); line-height: 1.5; max-width: none; margin: 0 0 1rem 0; }
+  .situation-case { background-color: var(--color-ink); color: var(--color-limestone); padding-block: 5rem; }
+  @media (min-width: 1024px) { .situation-case { padding-block: 7.5rem; } }
+  .situation-case-inner { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .situation-case-title { font-family: var(--font-display); font-weight: 300; font-size: 1.5rem; line-height: 1.2; color: var(--color-limestone); margin: 0.5rem 0; font-variation-settings: 'opsz' 144, 'wght' 300; }
+  @media (min-width: 1024px) { .situation-case-title { font-size: 2rem; } }
+  .situation-case-body { font-size: 1.0625rem; line-height: 1.65; color: var(--color-limestone); opacity: 0.92; margin: 0; max-width: 60ch; }
+  .situation-advisors { background-color: var(--color-paper); }
+  .situation-advisors-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .situation-advisors-grid { grid-template-columns: 5fr 7fr; gap: 4rem; } }
+  .situation-advisors-text { display: flex; flex-direction: column; gap: 1rem; }
+  .situation-advisors-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  @media (min-width: 1024px) { .situation-advisors-heading { font-size: 1.75rem; } }
+  .situation-advisors-body { font-size: 1rem; line-height: 1.6; color: var(--color-ink); }
+  .situation-advisors-portraits { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .situation-advisor-card { margin: 0; }
+  .situation-advisor-img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--radius-sm); background-color: var(--color-dust); }
+  .situation-advisor-card figcaption { padding-top: 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+  .team-name { font-family: var(--font-display); font-weight: 400; font-size: 1.125rem; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .team-role { font-family: var(--font-sans); font-size: 0.8125rem; color: var(--color-shadow); margin: 0; }
+  .team-langs { font-family: var(--font-sans); font-size: 0.75rem; color: var(--color-shadow); margin: 0; letter-spacing: 0.05em; }
+</style>

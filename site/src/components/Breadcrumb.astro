@@ -1,0 +1,68 @@
+---
+/**
+ * Breadcrumb — mini-navigatie op niet-homepage-pagina's.
+ * Designrichting D1: in linker margekolom op desktop, eyebrow-stijl 13px schaduw-grijs.
+ * Schema.org BreadcrumbList wordt parallel via Layout JSON-LD ingevoegd.
+ */
+interface Crumb {
+  label: string;
+  href?: string; // laatste crumb is de huidige pagina (geen href)
+}
+interface Props {
+  items: Crumb[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label="Broodkruim">
+  <ol class="breadcrumb-list">
+    {
+      items.map((crumb, i) => (
+        <li class="breadcrumb-item">
+          {crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+          {i < items.length - 1 && <span class="breadcrumb-sep" aria-hidden="true">›</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    margin-block-end: 1rem;
+  }
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .breadcrumb-item {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-shadow);
+  }
+  .breadcrumb-item a {
+    color: var(--color-shadow);
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
+  }
+  .breadcrumb-item a:hover, .breadcrumb-item a:focus-visible {
+    color: var(--color-ink);
+    background-size: 100% 1px;
+  }
+  .breadcrumb-item span[aria-current='page'] {
+    color: var(--color-ink);
+  }
+  .breadcrumb-sep {
+    margin-inline: 0.25rem;
+    color: var(--color-dust);
+  }
+</style>

@@ -1,0 +1,332 @@
+---
+/**
+ * Sticky header — designrichting Algemene componenten.
+ * - Hoogte 88px desktop, 64px mobiel.
+ * - In rust transparante achtergrond + inktblauw tekst (boven hero).
+ * - Na scroll voorbij 80vh: kalksteen-witte achtergrond + 1px stof-grijze bottom-border.
+ * - Mobiel: logo links + hamburger rechts + full-screen overlay bij open.
+ *
+ * Fallback (designrichting §2): Header is statisch op JS-uit; geen scroll-shift,
+ * achtergrond is meteen kalksteen-wit. Het mobiele menu werkt zonder JS via
+ * <details>/<summary> als progressive enhancement.
+ */
+import { LANGUAGES, CLIENT_PORTAL, SITE, getMainNav } from '../data/site';
+import { I18N, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  /** Pagina-pad (bv. '/nl/diensten/') om aria-current te markeren in nav */
+  currentPath?: string;
+  /** Of hero-overgang moet werken — true op pagina's met dark hero (homepage) */
+  transparentOverHero?: boolean;
+}
+
+const { lang, currentPath = '', transparentOverHero = false } = Astro.props;
+const t = I18N[lang];
+const MAIN_NAV = getMainNav(lang);
+
+const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(href.replace(/\/$/, '') + '/');
+---
+
+<a href="#main" class="skip-link">{t.skipLink}</a>
+
+<header
+  role="banner"
+  class:list={[
+    'site-header',
+    'sticky top-0 z-40 w-full',
+    'border-b border-transparent',
+    'transition-colors duration-200 ease-out',
+  ]}
+  data-transparent={transparentOverHero ? 'true' : 'false'}
+>
+  <div class="container flex items-center justify-between" style="min-height: 64px;">
+    <a
+      href={`/${lang}/`}
+      aria-label={`${SITE.name} — ${t.home}`}
+      class="header-logo inline-flex items-center"
+      style="background-image: none;"
+    >
+      <img
+        src="/assets/logo/logo-01-origineel-transparant.png"
+        alt={SITE.name}
+        width="180"
+        height="48"
+        decoding="async"
+        style="height: 36px; width: auto;"
+      />
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-8" aria-label={t.hoofdmenu}>
+      {
+        MAIN_NAV.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+            class="nav-link"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-6">
+      <div class="flex items-center gap-2 text-[13px]" aria-label={t.taalkeuze}>
+        {
+          LANGUAGES.map((l, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true" style="color: var(--color-shadow);">·</span>}
+              <a
+                href={`/${l.code}/`}
+                aria-current={l.code === lang ? 'true' : undefined}
+                class="lang-link"
+                data-current={l.code === lang ? 'true' : 'false'}
+              >
+                {l.shortLabel}
+              </a>
+            </>
+          ))
+        }
+      </div>
+      <a href={`/${lang}/contact/#booking-tba`} class="btn btn-primary" style="padding: 0.625rem 1.5rem; font-size: 0.9375rem;">
+        {t.reserveerCtaShort}
+      </a>
+    </div>
+
+    {/* Mobile: native <details>/<summary> als progressive enhancement. */}
+    <details class="lg:hidden mobile-menu" id="mobile-menu">
+      <summary aria-label={t.hoofdmenu} class="mobile-menu-toggle">
+        <span class="sr-only">{t.hoofdmenu}</span>
+        <span class="hamburger" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </summary>
+      <div class="mobile-menu-panel">
+        <nav aria-label={t.hoofdmenu} class="mobile-menu-nav">
+          {
+            MAIN_NAV.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class="mobile-nav-link"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a href={CLIENT_PORTAL.href} class="mobile-nav-link mobile-nav-link--external">
+            {t.clientPortal} <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+        <div class="mobile-menu-langs">
+          {
+            LANGUAGES.map((l) => (
+              <a href={`/${l.code}/`} class="mobile-lang-link" data-current={l.code === lang}>
+                {l.label}
+              </a>
+            ))
+          }
+        </div>
+        <a href={`/${lang}/contact/#booking-tba`} class="btn btn-primary mobile-menu-cta">
+          {t.reserveerCta}
+        </a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background-color: var(--color-limestone);
+    border-bottom-color: var(--color-dust);
+  }
+  /* Op pagina's met dark hero: in rust transparant; JS togglet `data-scrolled` op scroll. */
+  .site-header[data-transparent='true']:not([data-scrolled='true']) {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  @media (min-width: 1024px) {
+    .container {
+      min-height: 88px !important;
+    }
+    .site-header > .container { min-height: 88px; }
+  }
+
+  .nav-link {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    background-image: none;
+    background-size: auto;
+    padding-block: 0.5rem;
+    transition: color var(--duration-base) var(--ease-out);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--color-ocre);
+  }
+  /* Op transparante header (boven dark hero): tekst kalksteen-wit */
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .nav-link,
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .header-logo,
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .lang-link {
+    color: var(--color-limestone);
+  }
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .lang-link[data-current='true'] {
+    color: var(--color-ocre);
+  }
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .lang-link--unavailable {
+    color: var(--color-limestone);
+    opacity: 0.5;
+  }
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .header-logo img {
+    filter: brightness(0) invert(1);
+  }
+  .site-header[data-transparent='true']:not([data-scrolled='true']) .hamburger span {
+    background-color: var(--color-limestone);
+  }
+
+  .lang-link {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-shadow);
+    background-image: none;
+    background-size: auto;
+    transition: color var(--duration-base) var(--ease-out);
+  }
+  .lang-link[data-current='true'] { color: var(--color-ocre); }
+  .lang-link:hover { color: var(--color-ink); }
+  .lang-link--unavailable {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-dust);
+    cursor: not-allowed;
+  }
+
+  /* Mobiel menu — native <details> = werkt zonder JS */
+  .mobile-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    margin: -0.5rem;
+  }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+  .hamburger {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 24px;
+  }
+  .hamburger span {
+    display: block;
+    height: 1.5px;
+    background-color: var(--color-ink);
+    transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+  }
+  .mobile-menu[open] .hamburger span:nth-child(1) {
+    transform: translateY(6.5px) rotate(45deg);
+  }
+  .mobile-menu[open] .hamburger span:nth-child(2) { opacity: 0; }
+  .mobile-menu[open] .hamburger span:nth-child(3) {
+    transform: translateY(-6.5px) rotate(-45deg);
+  }
+
+  .mobile-menu-panel {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--color-limestone);
+    padding: 2rem 1.5rem;
+    overflow-y: auto;
+    z-index: 30;
+  }
+  .mobile-menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-block-end: 3rem;
+  }
+  .mobile-nav-link {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--color-dust);
+    background-image: none;
+    background-size: auto;
+  }
+  .mobile-nav-link[aria-current='page'] { color: var(--color-ocre); }
+  .mobile-nav-link--external { font-size: 1.25rem; font-family: var(--font-sans); font-weight: 500; }
+  .mobile-menu-langs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: 2rem;
+    border-block: 1px solid var(--color-dust);
+    margin-block-end: 2rem;
+  }
+  .mobile-lang-link {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--color-ink);
+    background-image: none;
+    background-size: auto;
+  }
+  .mobile-lang-link[data-current='true'] { color: var(--color-ocre); font-weight: 500; }
+  .mobile-lang-link--unavailable {
+    color: var(--color-shadow);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-dust);
+  }
+  .mobile-menu-cta { width: 100%; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+
+<script>
+  // Sticky header — transparant boven hero, gevuld na 80vh scroll.
+  // Designrichting §2: prefers-reduced-motion = direct gevuld. Fallback bij geen JS = altijd gevuld (CSS-default).
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header && header.getAttribute('data-transparent') === 'true') {
+    const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motionOk) {
+      const threshold = () => Math.min(window.innerHeight * 0.8, 600);
+      const onScroll = () => {
+        if (window.scrollY > threshold()) {
+          header.setAttribute('data-scrolled', 'true');
+        } else {
+          header.removeAttribute('data-scrolled');
+        }
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    } else {
+      header.setAttribute('data-scrolled', 'true');
+    }
+  }
+</script>

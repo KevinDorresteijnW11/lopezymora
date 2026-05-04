@@ -1,0 +1,10 @@
+# López & Mora Asesores — STAGING (lopezymora.w11.dev)
+#
+# Test-omgeving — alle crawlers en AI-crawlers zijn geblokkeerd om te voorkomen
+# dat het test-domein concurreert met de productie-site (lopezymora.es) wanneer
+# die straks live gaat.
+#
+# Bij productie-deploy: vervang deze file door /production-robots.txt (zie naast).
+
+User-agent: *
+Disallow: /

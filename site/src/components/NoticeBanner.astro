@@ -1,0 +1,58 @@
+---
+/**
+ * NoticeBanner — verschijnt bovenaan niet-NL pagina's tijdens beoordelingsfase.
+ * Markeert dat de tekst een concept-vertaling is die native revisie vereist (R2).
+ *
+ * Bij productie-livegang (na native revisie): verwijder import + gebruik in [lang]-pages
+ * voor de talen die zijn gevalideerd.
+ */
+import { UTILITY } from '../data/page-content';
+import type { Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = UTILITY[lang].conceptBanner;
+---
+
+<aside class="concept-banner" role="note" aria-label={text.title}>
+  <div class="container concept-banner-inner">
+    <span class="concept-banner-tag">{text.title}</span>
+    <p class="concept-banner-body">{text.body}</p>
+  </div>
+</aside>
+
+<style>
+  .concept-banner {
+    background-color: var(--color-ocre);
+    color: var(--color-ink);
+    border-block-end: 1px solid color-mix(in oklch, var(--color-ocre) 70%, var(--color-ink));
+  }
+  .concept-banner-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: 0.625rem;
+  }
+  @media (min-width: 768px) {
+    .concept-banner-inner { flex-direction: row; align-items: baseline; gap: 1rem; }
+  }
+  .concept-banner-tag {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    flex-shrink: 0;
+  }
+  .concept-banner-body {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    max-width: none;
+  }
+</style>

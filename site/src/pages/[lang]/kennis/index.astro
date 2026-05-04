@@ -1,0 +1,157 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import HeroImage from '../../../components/HeroImage.astro';
+import { SITE } from '../../../data/site';
+import { LANGS, I18N, type Lang } from '../../../data/i18n';
+import { KENNIS } from '../../../data/page-content-extra';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const c = KENNIS[lang];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: `${SITE.url}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: t.kennis, item: `${SITE.url}/${lang}/kennis/` },
+  ],
+};
+---
+
+<Layout
+  lang={lang}
+  title={t.kennis}
+  metaTitle={c.meta.title}
+  description={c.meta.description}
+  pathname="kennis/"
+  ogImage="og-04-conocimiento.png"
+  jsonLd={JSON.stringify(breadcrumbSchema)}
+>
+  <section class="kennis-hero">
+    <div class="kennis-hero-image" aria-hidden="true">
+      <HeroImage id="hero-06-conocimiento" alt="" width={1800} height={900} priority={true} />
+      <div class="kennis-hero-overlay"></div>
+    </div>
+    <div class="container kennis-hero-content">
+      <Breadcrumb items={[{ label: t.home, href: `/${lang}/` }, { label: t.kennis }]} />
+      <p class="eyebrow">{c.hero.eyebrow}</p>
+      <span class="rule-ocre" aria-hidden="true"></span>
+      <h1 class="kennis-h1">{c.hero.h1}</h1>
+      <p class="kennis-subkop">{c.hero.subkop}</p>
+    </div>
+  </section>
+
+  <section class="kennis-whitepaper section-lg" data-reveal>
+    <div class="kennis-whitepaper-bg" aria-hidden="true"></div>
+    <div class="container">
+      <div class="kennis-wp-grid">
+        <div class="kennis-wp-cover">
+          <img src="/assets/covers/whitepaper-cover.svg" alt="Cover" width="450" height="600" loading="lazy" decoding="async" class="whitepaper-cover-tilt" />
+        </div>
+        <div class="kennis-wp-text">
+          <p class="eyebrow">{c.whitepaper.eyebrow}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h2 class="kennis-wp-heading">{c.whitepaper.heading}</h2>
+          <p class="kennis-wp-body">{c.whitepaper.body}</p>
+          <a href={`/${lang}/kennis/gids-investeren-valencia/`} class="btn btn-primary kennis-wp-cta">{c.whitepaper.cta}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kennis-articles section" data-reveal>
+    <div class="container">
+      <div class="kennis-articles-header">
+        <p class="eyebrow">{c.articles.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="kennis-articles-heading">{c.articles.heading}</h2>
+      </div>
+      <div class="kennis-empty-state">
+        <p class="kennis-empty-heading">{c.articles.emptyHeading}</p>
+        <p class="kennis-empty-body">{c.articles.emptyBody}</p>
+        <form class="kennis-notify-form" method="POST" action="https://formspree.io/f/YOUR_FORM_ID">
+          <p class="form-todo-note"><strong>TODO-OPDRACHTGEVER:</strong> Formspree-formulier-ID.</p>
+          <div class="kennis-notify-row">
+            <input type="email" name="email" required placeholder="email@..." aria-label="Email" class="form-input" />
+            <button type="submit" class="btn btn-primary">{c.articles.emptyCta}</button>
+          </div>
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="kennis-topics section" data-reveal>
+    <div class="container">
+      <div class="kennis-topics-header">
+        <p class="eyebrow">{c.topics.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="kennis-topics-heading">{c.topics.heading}</h2>
+        <p class="kennis-topics-intro">{c.topics.intro}</p>
+      </div>
+      <div class="kennis-topics-grid">
+        {c.topics.columns.map((col) => (
+          <div class="kennis-topics-col">
+            <h3 class="kennis-topics-col-title">{col.title}</h3>
+            <ul class="kennis-topics-list">
+              {col.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .kennis-hero { position: relative; padding-block: 4rem 2rem; background-color: var(--color-limestone); border-bottom: 1px solid var(--color-dust); overflow: hidden; isolation: isolate; }
+  @media (min-width: 1024px) { .kennis-hero { padding-block: 6rem 3rem; } }
+  .kennis-hero-image { position: absolute; inset: 0; z-index: 0; }
+  .kennis-hero-image :global(.hero-image), .kennis-hero-image :global(.hero-image img) { width: 100%; height: 100%; object-fit: cover; }
+  .kennis-hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(245, 241, 234, 0.97) 0%, rgba(245, 241, 234, 0.92) 50%, rgba(245, 241, 234, 0.7) 100%); z-index: 1; }
+  .kennis-hero-content { position: relative; z-index: 2; }
+  .kennis-h1 { font-family: var(--font-display); font-weight: 300; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.02em; color: var(--color-ink); margin: 1rem 0 1.5rem 0; max-width: 18ch; font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50; }
+  @media (min-width: 1024px) { .kennis-h1 { font-size: 3.5rem; } }
+  .kennis-subkop { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); max-width: 60ch; }
+  .kennis-whitepaper { background-color: var(--color-paper); position: relative; isolation: isolate; overflow: hidden; }
+  .kennis-whitepaper-bg { position: absolute; inset: 0; z-index: 0; background-image: url('/assets/architectuur/sec-02-whitepaper-bg.webp'), url('/assets/architectuur/sec-02-whitepaper-bg.jpg'); background-size: cover; background-position: center; opacity: 0.18; }
+  .kennis-whitepaper > .container { position: relative; z-index: 1; }
+  .kennis-wp-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .kennis-wp-grid { grid-template-columns: 1fr 1.5fr; gap: 5rem; } }
+  .whitepaper-cover-tilt { width: 100%; max-width: 360px; height: auto; margin-inline: auto; transform: rotate(-3deg); transition: transform var(--duration-slow) var(--ease-out); }
+  .whitepaper-cover-tilt:hover { transform: rotate(-1.5deg); }
+  @media (prefers-reduced-motion: reduce) { .whitepaper-cover-tilt { transform: none; } }
+  .kennis-wp-text { display: flex; flex-direction: column; gap: 1rem; }
+  .kennis-wp-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 22ch; }
+  @media (min-width: 1024px) { .kennis-wp-heading { font-size: 2.5rem; } }
+  .kennis-wp-body { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); margin: 0; }
+  .kennis-wp-cta { align-self: flex-start; }
+  .kennis-articles { background-color: var(--color-limestone); }
+  .kennis-articles-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .kennis-articles-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .kennis-articles-heading { font-size: 2.25rem; } }
+  .kennis-empty-state { background-color: var(--color-paper); border: 1px dashed var(--color-dust); border-radius: var(--radius-sm); padding: 3rem 2rem; text-align: center; display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+  .kennis-empty-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .kennis-empty-body { font-size: 1rem; line-height: 1.6; color: var(--color-ink); max-width: 50ch; margin: 0 auto; }
+  .kennis-notify-form { width: 100%; max-width: 480px; }
+  .kennis-notify-row { display: flex; flex-direction: column; gap: 0.75rem; }
+  @media (min-width: 480px) { .kennis-notify-row { flex-direction: row; } .kennis-notify-row .form-input { flex: 1; } }
+  .form-input { background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); padding: 0.875rem 1rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.4; color: var(--color-ink); }
+  .form-todo-note { background-color: var(--color-pure); border-left: 3px solid var(--color-ocre); padding: 0.75rem 1rem; font-size: 0.8125rem; color: var(--color-shadow); line-height: 1.5; max-width: none; text-align: left; margin: 0 0 1rem 0; }
+  .kennis-topics { background-color: var(--color-paper); }
+  .kennis-topics-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .kennis-topics-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .kennis-topics-heading { font-size: 2rem; } }
+  .kennis-topics-intro { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); }
+  .kennis-topics-grid { display: grid; grid-template-columns: 1fr; gap: 2.5rem; }
+  @media (min-width: 768px) { .kennis-topics-grid { grid-template-columns: repeat(3, 1fr); } }
+  .kennis-topics-col-title { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: var(--color-ink); margin: 0 0 1rem 0; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-ocre); font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .kennis-topics-list { display: flex; flex-direction: column; gap: 0.75rem; list-style: none; padding: 0; margin: 0; }
+  .kennis-topics-list li { font-family: var(--font-sans); font-size: 0.9375rem; color: var(--color-logo); line-height: 1.5; }
+</style>

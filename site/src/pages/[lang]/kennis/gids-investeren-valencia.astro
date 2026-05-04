@@ -1,0 +1,172 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import FaqList from '../../../components/FaqList.astro';
+import SlotCta from '../../../components/SlotCta.astro';
+import { SITE } from '../../../data/site';
+import { LANGS, I18N, type Lang } from '../../../data/i18n';
+import { WHITEPAPER } from '../../../data/page-content-extra';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const c = WHITEPAPER[lang];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: `${SITE.url}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: t.kennis, item: `${SITE.url}/${lang}/kennis/` },
+    { '@type': 'ListItem', position: 3, name: c.hero.h1.join(' '), item: `${SITE.url}/${lang}/kennis/gids-investeren-valencia/` },
+  ],
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: c.faq.items.map((qa) => ({
+    '@type': 'Question',
+    name: qa.question,
+    acceptedAnswer: { '@type': 'Answer', text: qa.answer },
+  })),
+};
+---
+
+<Layout
+  lang={lang}
+  title={c.meta.title}
+  metaTitle={c.meta.title}
+  description={c.meta.description}
+  pathname="kennis/gids-investeren-valencia/"
+  ogImage="og-06-whitepaper.png"
+  jsonLd={[JSON.stringify(faqSchema), JSON.stringify(breadcrumbSchema)]}
+>
+  <section class="wp-hero">
+    <div class="container">
+      <Breadcrumb items={[{ label: t.home, href: `/${lang}/` }, { label: t.kennis, href: `/${lang}/kennis/` }, { label: 'Gids' }]} />
+      <p class="eyebrow">{c.hero.eyebrow}</p>
+      <span class="rule-ocre" aria-hidden="true"></span>
+      <h1 class="wp-h1">
+        {c.hero.h1.map((line) => <span>{line}</span>)}
+      </h1>
+      <p class="wp-subkop">{c.hero.subkop}</p>
+    </div>
+  </section>
+
+  <section class="wp-content section-lg" data-reveal>
+    <div class="container">
+      <div class="wp-content-grid">
+        <div class="wp-content-text">
+          <h2 class="wp-content-heading">{c.content.heading}</h2>
+          <p>{c.content.body}</p>
+          <div class="wp-specs">
+            <h3 class="wp-specs-title">{c.content.specsTitle}</h3>
+            <dl class="wp-specs-list">
+              {c.content.specs.map((s) => (
+                <div class="wp-specs-row"><dt>{s.label}</dt><dd>{s.value}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        <aside class="wp-form-aside">
+          <div class="wp-form-card">
+            <img src="/assets/covers/whitepaper-cover.svg" alt="Cover" width="300" height="400" loading="lazy" decoding="async" class="wp-form-cover" />
+            <h2 class="wp-form-heading">{c.form.heading}</h2>
+            <form class="wp-form" method="POST" action="https://formspree.io/f/YOUR_FORM_ID">
+              <p class="form-todo-note"><strong>TODO-OPDRACHTGEVER:</strong> Formspree-formulier-ID.</p>
+              <div class="form-field">
+                <label for="wp-firstname" class="form-label">{c.form.firstName}</label>
+                <input type="text" id="wp-firstname" name="firstName" required placeholder={c.form.firstNamePlaceholder} class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="wp-lastname" class="form-label">{c.form.lastName}</label>
+                <input type="text" id="wp-lastname" name="lastName" required placeholder={c.form.lastNamePlaceholder} class="form-input" />
+              </div>
+              <div class="form-field">
+                <label for="wp-email" class="form-label">{c.form.email}</label>
+                <input type="email" id="wp-email" name="email" required placeholder={c.form.emailPlaceholder} class="form-input" />
+              </div>
+              <fieldset class="form-fieldset">
+                <legend class="form-legend">{c.form.langQuestion}</legend>
+                <div class="form-radio-group">
+                  <label class="form-radio"><input type="radio" name="language" value="es" checked={lang === 'es'} /> ES</label>
+                  <label class="form-radio"><input type="radio" name="language" value="ca" checked={lang === 'ca'} /> CA</label>
+                  <label class="form-radio"><input type="radio" name="language" value="en" checked={lang === 'en'} /> EN</label>
+                  <label class="form-radio"><input type="radio" name="language" value="nl" checked={lang === 'nl'} /> NL</label>
+                </div>
+              </fieldset>
+              <div class="form-field">
+                <label for="wp-bg" class="form-label">{c.form.background}</label>
+                <select id="wp-bg" name="background" class="form-input">
+                  {c.form.backgroundOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
+              <label class="form-checkbox">
+                <input type="checkbox" name="consent" required />
+                <span>{c.form.consent}</span>
+              </label>
+              <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+              <button type="submit" class="btn btn-primary wp-form-submit">{c.form.submit}</button>
+            </form>
+            <p class="wp-form-privacy">{c.form.privacy}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <FaqList eyebrow={t.faqHeading} heading={c.faq.heading} items={c.faq.items} />
+
+  <SlotCta
+    lang={lang}
+    eyebrow={c.slotCta.eyebrow}
+    heading={c.slotCta.heading}
+    body={c.slotCta.body}
+    whatsappMessage={c.slotCta.whatsappMsg}
+  />
+</Layout>
+
+<style>
+  .wp-hero { padding-block: 4rem 2rem; background-color: var(--color-limestone); border-bottom: 1px solid var(--color-dust); }
+  @media (min-width: 1024px) { .wp-hero { padding-block: 6rem 3rem; } }
+  .wp-h1 { font-family: var(--font-display); font-weight: 300; font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--color-ink); margin: 1rem 0 1.5rem 0; max-width: 22ch; font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50; }
+  .wp-h1 span { display: block; }
+  @media (min-width: 1024px) { .wp-h1 { font-size: 3rem; } }
+  .wp-subkop { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); max-width: 60ch; }
+  .wp-content { background-color: var(--color-paper); }
+  .wp-content-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+  @media (min-width: 1024px) { .wp-content-grid { grid-template-columns: 7fr 5fr; gap: 4rem; align-items: start; } }
+  .wp-content-text { display: flex; flex-direction: column; gap: 1.5rem; }
+  .wp-content-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 18ch; }
+  @media (min-width: 1024px) { .wp-content-heading { font-size: 2.25rem; } }
+  .wp-content-text p { font-size: 1.0625rem; line-height: 1.65; color: var(--color-ink); }
+  .wp-specs { background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); padding: 2rem; margin-top: 1rem; }
+  .wp-specs-title { font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ocre); margin: 0 0 1.25rem 0; }
+  .wp-specs-list { display: flex; flex-direction: column; gap: 0; margin: 0; }
+  .wp-specs-row { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--color-dust); }
+  .wp-specs-row:last-child { border-bottom: 0; }
+  .wp-specs-row dt { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--color-shadow); margin: 0; }
+  .wp-specs-row dd { font-family: var(--font-sans); font-size: 0.9375rem; color: var(--color-ink); margin: 0; }
+  .wp-form-aside { position: sticky; top: 6rem; }
+  @media (max-width: 1023px) { .wp-form-aside { position: static; } }
+  .wp-form-card { background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  .wp-form-cover { width: 100%; max-width: 240px; height: auto; align-self: center; transform: rotate(-2deg); }
+  .wp-form-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; text-align: center; }
+  .wp-form { display: flex; flex-direction: column; gap: 1rem; }
+  .wp-form-submit { margin-top: 0.5rem; align-self: stretch; }
+  .wp-form-privacy { font-size: 0.8125rem; line-height: 1.5; color: var(--color-shadow); margin: 0; }
+  .form-field { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-label, .form-legend { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ocre); }
+  .form-input { background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink); }
+  .form-fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-radio-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .form-radio { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.875rem; border: 1px solid var(--color-dust); border-radius: var(--radius-sm); background-color: var(--color-pure); font-size: 0.8125rem; cursor: pointer; }
+  .form-radio:has(input:checked) { border-color: var(--color-ink); background-color: var(--color-ink); color: var(--color-limestone); }
+  .form-checkbox { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.875rem; line-height: 1.5; color: var(--color-ink); cursor: pointer; }
+  .form-checkbox input[type='checkbox'] { flex-shrink: 0; width: 16px; height: 16px; margin-top: 0.2rem; accent-color: var(--color-ink); }
+  .form-todo-note { background-color: var(--color-paper); border-left: 3px solid var(--color-ocre); padding: 0.5rem 0.75rem; font-size: 0.75rem; color: var(--color-shadow); line-height: 1.4; max-width: none; margin: 0; }
+</style>

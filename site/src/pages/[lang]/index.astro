@@ -1,0 +1,947 @@
+---
+/**
+ * Homepage — dynamic per taal via getStaticPaths.
+ */
+import Layout from '../../layouts/Layout.astro';
+import HeroImage from '../../components/HeroImage.astro';
+import SlotCta from '../../components/SlotCta.astro';
+import { SERVICES, SITUATIONS, whatsappLink } from '../../data/site';
+import { LANGS, I18N, type Lang } from '../../data/i18n';
+import { HOMEPAGE } from '../../data/page-content';
+import { SERVICES_I18N, SITUATIONS_I18N } from '../../data/services-i18n';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const c = HOMEPAGE[lang];
+const services = SERVICES.map(s => ({ ...s, ...SERVICES_I18N[lang][s.slug] }));
+const situations = SITUATIONS.map(s => ({ ...s, ...SITUATIONS_I18N[lang][s.slug] }));
+
+const teamGlimpse = [
+  { numeral: 'I', svg: '/assets/team/team-i.svg', name: '[TODO]', role: '[TODO]', languages: 'ES · CA · EN · NL' },
+  { numeral: 'II', svg: '/assets/team/team-ii.svg', name: '[TODO]', role: '[TODO]', languages: 'ES · CA · EN' },
+  { numeral: 'III', svg: '/assets/team/team-iii.svg', name: '[TODO]', role: '[TODO]', languages: 'ES · CA · NL' },
+];
+---
+
+<Layout
+  lang={lang}
+  title={c.meta.title}
+  metaTitle={c.meta.title}
+  description={c.meta.description}
+  pathname=""
+  ogImage="og-01-homepage.png"
+  transparentHeader={true}
+  whatsappMessage={t.whatsappDefaultMessage}
+>
+  {/* ====================================================================
+   * H1 — Hero
+   * Designrichting H1: 100vh hoog, full-bleed beeld rechts, tekst kolom 1-7,
+   * eyebrow + 3-regel H1 in Fraunces Light + subkop + dubbele CTA + parallax (desktop).
+   * ==================================================================== */}
+  <section class="hero" aria-labelledby="hero-h1">
+    <div class="hero-image-wrap">
+      <HeroImage
+        id="hero-01-homepage"
+        alt="Valenciaanse balustrade in middagzonlicht — kalksteen-gevel met smeedijzeren detail"
+        width={2400}
+        height={1600}
+        priority={true}
+      />
+      <div class="hero-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div class="container hero-content">
+      <p class="eyebrow hero-eyebrow">{c.hero.eyebrow}</p>
+      <span class="rule-ocre rule-ocre--wide hero-rule" aria-hidden="true"></span>
+      <h1 id="hero-h1" class="hero-h1">
+        {c.hero.h1.map((line) => <span>{line}</span>)}
+      </h1>
+      <p class="hero-subkop">{c.hero.subkop}</p>
+      <div class="hero-cta-row">
+        <a href={`/${lang}/contact/#booking-tba`} class="btn btn-primary">{t.reserveerCta}</a>
+        <a
+          href={whatsappLink(t.whatsappDefaultMessage)}
+          class="link-arrow hero-secondary"
+          target="_blank"
+          rel="noopener"
+        >
+          {t.whatsappPraat} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H2 — Trustband
+   * 4 cellen, papierwit, statisch.
+   * ==================================================================== */}
+  <section class="trustband" aria-label={t.verankering}>
+    <div class="container">
+      <div class="trustband-grid">
+        {c.trustband.map((cell) => (
+          <div class="trustband-cell">
+            <span class="trustband-display">{cell.display}</span>
+            <span class="trustband-label">{cell.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H3 — Definition Lead
+   * Centraal blok max 760px, kop + 3 alinea's, geen CTA (concept H3).
+   * ==================================================================== */}
+  <section class="definition-lead section-lg" aria-labelledby="def-h2" data-reveal>
+    <div class="container">
+      <div class="definition-lead-inner">
+        <p class="eyebrow">{c.definitionLead.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 id="def-h2" class="definition-lead-h2">{c.definitionLead.h2}</h2>
+        <div class="definition-lead-body">
+          {c.definitionLead.alineas.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H4 — Drie ingangen "Voor wie"
+   * 3 cards naast elkaar (mobiel gestapeld), Romeinse cijfers I/II/III in goud-oker.
+   * ==================================================================== */}
+  <section class="situations section" aria-labelledby="sit-h2" data-reveal>
+    <div class="container">
+      <div class="situations-header">
+        <p class="eyebrow">{c.situations.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 id="sit-h2" class="situations-heading">{c.situations.heading}</h2>
+      </div>
+      <div class="situations-grid">
+        {situations.map((s) => (
+          <a href={`/${lang}/voor-wie/${s.slug}/`} class="card situation-card">
+            <span class="situation-numeral" aria-hidden="true">{s.numeral}</span>
+            <span class="rule-ocre situation-rule" aria-hidden="true"></span>
+            <h3 class="situation-title">{s.title}</h3>
+            <p class="situation-desc">{s.shortDesc}</p>
+            <span class="link-arrow situation-link card-reveal">
+              {t.bekijkTraject} <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H5 — Diensten-grid
+   * 11 dienstkaarten — designrichting H5: 3-koloms desktop, geen iconen,
+   * Romeinse cijfers I-XI als typografisch ankerpunt.
+   * ==================================================================== */}
+  <section class="services-grid section" aria-labelledby="svc-h2" data-reveal>
+    <div class="container">
+      <div class="services-grid-header">
+        <p class="eyebrow">{c.servicesGrid.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 id="svc-h2" class="services-grid-heading">{c.servicesGrid.heading}</h2>
+        <p class="services-grid-intro">{c.servicesGrid.intro}</p>
+      </div>
+      <ul class="services-list">
+        {services.map((s) => (
+          <li>
+            <a href={`/${lang}/diensten/${s.slug}/`} class="card service-card">
+              <span class="service-numeral" aria-hidden="true">{s.numeral}</span>
+              <span class="rule-ocre service-rule" aria-hidden="true"></span>
+              <h3 class="service-title">{s.title}</h3>
+              <p class="service-desc">{s.shortDesc}</p>
+              <span class="link-arrow service-link card-reveal">
+                {t.meerInfo} <span class="arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H6 — Bewijs (geanonimiseerde casuïstiek)
+   * Inktblauwe sectie, 3 cases gestapeld verticaal — pure typografie, geen kop-foto's.
+   * ==================================================================== */}
+  <section class="cases section-lg" aria-labelledby="cases-h2">
+    <div class="container">
+      <div class="cases-header">
+        <p class="eyebrow eyebrow--on-dark">{c.cases.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 id="cases-h2" class="cases-heading">{c.cases.heading}</h2>
+      </div>
+      <div class="cases-list">
+        {c.cases.items.map((item) => (
+          <article class="case-item" data-reveal>
+            <p class="eyebrow eyebrow--on-dark">Caso · {item.nr}</p>
+            <h3 class="case-title">{item.title}</h3>
+            <p class="case-body">{item.body}</p>
+            <span class="rule-ocre case-rule" aria-hidden="true"></span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H7 — Whitepaper-aanbod
+   * Twee-koloms desktop: cover links (3D-tilt -3deg), formulier rechts.
+   * Formspree-action — opdrachtgever vult Form-ID in vóór livegang.
+   * ==================================================================== */}
+  <section class="whitepaper section-lg" aria-labelledby="wp-h2" data-reveal>
+    <div class="whitepaper-bg" aria-hidden="true"></div>
+    <div class="container">
+      <div class="whitepaper-grid">
+        <div class="whitepaper-cover-wrap">
+          <img
+            src="/assets/covers/whitepaper-cover.svg"
+            alt="Whitepaper-cover: Vastgoed verwerven in Comunidad Valenciana als buitenlandse investeerder"
+            width="450"
+            height="600"
+            loading="lazy"
+            decoding="async"
+            class="whitepaper-cover"
+          />
+        </div>
+        <div class="whitepaper-form-col">
+          <p class="eyebrow">{c.whitepaper.eyebrow}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h2 id="wp-h2" class="whitepaper-heading">{c.whitepaper.heading}</h2>
+          <p class="whitepaper-body">{c.whitepaper.body}</p>
+
+          <form
+            class="whitepaper-form"
+            method="POST"
+            action="https://formspree.io/f/YOUR_FORM_ID"
+            data-formspree="whitepaper-download"
+          >
+            <p class="form-todo-note">
+              <strong>TODO-OPDRACHTGEVER:</strong> vervang <code>YOUR_FORM_ID</code> door uw Formspree-formulier-ID.
+            </p>
+
+            <div class="form-field">
+              <label for="wp-email" class="form-label">{c.whitepaper.formLabel}</label>
+              <input
+                type="email"
+                id="wp-email"
+                name="email"
+                required
+                placeholder={c.whitepaper.formPlaceholder}
+                autocomplete="email"
+                class="form-input"
+              />
+            </div>
+
+            <fieldset class="form-fieldset">
+              <legend class="form-legend">{c.whitepaper.langQuestion}</legend>
+              <div class="form-radio-group">
+                <label class="form-radio"><input type="radio" name="language" value="es" checked={lang === 'es'} /> ES</label>
+                <label class="form-radio"><input type="radio" name="language" value="ca" checked={lang === 'ca'} /> CA</label>
+                <label class="form-radio"><input type="radio" name="language" value="en" checked={lang === 'en'} /> EN</label>
+                <label class="form-radio"><input type="radio" name="language" value="nl" checked={lang === 'nl'} /> NL</label>
+              </div>
+            </fieldset>
+
+            <label class="form-checkbox">
+              <input type="checkbox" name="consent" required />
+              <span set:html={c.whitepaper.consent.replace(c.whitepaper.consentLink, `<a href="/${lang}/privacybeleid/">${c.whitepaper.consentLink}</a>`)} />
+            </label>
+
+            <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+            <input type="hidden" name="_subject" value="Whitepaper-download — homepage" />
+
+            <button type="submit" class="btn btn-primary whitepaper-submit">{c.whitepaper.submit}</button>
+          </form>
+
+          <p class="whitepaper-privacy caption">{c.whitepaper.privacyText}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ====================================================================
+   * H8 — Team-glimp
+   * 3 portretten naast elkaar (placeholders — echte fotoshoot vereist B6.1).
+   * ==================================================================== */}
+  <section class="team-glimpse section" aria-labelledby="team-h2" data-reveal>
+    <div class="container">
+      <div class="team-glimpse-header">
+        <p class="eyebrow">{c.team.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 id="team-h2" class="team-glimpse-heading">{c.team.heading}</h2>
+      </div>
+      <div class="team-glimpse-grid">
+        {teamGlimpse.map((m) => (
+          <figure class="team-card">
+            <div class="team-portrait-wrap">
+              <img
+                src={m.svg}
+                alt={`Portret-placeholder ${m.numeral} — echte foto vereist vóór livegang (B6.1)`}
+                width="400"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                class="team-portrait"
+              />
+            </div>
+            <figcaption class="team-caption">
+              <p class="team-name">{m.name}</p>
+              <p class="team-role">{m.role}</p>
+              <p class="team-langs">{m.languages}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="team-glimpse-link-wrap">
+        <a href={`/${lang}/over-ons/`} class="link-arrow">
+          {c.team.linkText} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <SlotCta
+    lang={lang}
+    eyebrow={c.slotCta.eyebrow}
+    heading={c.slotCta.heading}
+    body={c.slotCta.body}
+    whatsappMessage={c.slotCta.whatsappMsg}
+  />
+</Layout>
+
+<style>
+  /* ============= H1 Hero ============= */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    max-height: 900px;
+    display: flex;
+    align-items: center;
+    color: var(--color-limestone);
+    overflow: hidden;
+    margin-top: -64px; /* compenseert sticky header zodat hero echt 100vh is */
+    padding-top: 64px;
+  }
+  @media (min-width: 1024px) {
+    .hero { margin-top: -88px; padding-top: 88px; }
+  }
+  .hero-image-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero-image-wrap :global(.hero-image) {
+    width: 100%;
+    height: 100%;
+  }
+  .hero-image-wrap :global(.hero-image img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(14, 30, 58, 0.85) 0%,
+      rgba(14, 30, 58, 0.7) 40%,
+      rgba(14, 30, 58, 0.3) 80%,
+      rgba(14, 30, 58, 0.1) 100%
+    );
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding-block: 4rem;
+  }
+  .hero-eyebrow { color: var(--color-ocre); }
+  .hero-rule { background-color: var(--color-ocre); }
+
+  .hero-h1 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2.5rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-limestone);
+    margin: 1.5rem 0 0 0;
+    max-width: 18ch;
+    font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50;
+    font-feature-settings: 'kern', 'liga', 'lnum', 'ss01';
+  }
+  .hero-h1 span { display: block; }
+  @media (min-width: 768px) { .hero-h1 { font-size: 3.25rem; } }
+  @media (min-width: 1024px) { .hero-h1 { font-size: 4rem; } }
+
+  .hero-subkop {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--color-limestone);
+    max-width: 540px;
+    margin-top: 2rem;
+    opacity: 0.95;
+  }
+  @media (min-width: 1024px) { .hero-subkop { font-size: 1.375rem; } }
+
+  .hero-cta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 640px) {
+    .hero-cta-row { flex-direction: row; align-items: center; gap: 1.5rem; }
+  }
+  .hero-secondary { color: var(--color-limestone); }
+
+  /* ============= H2 Trustband ============= */
+  .trustband {
+    background-color: var(--color-paper);
+    border-bottom: 1px solid var(--color-dust);
+    padding-block: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .trustband { padding-block: 0; min-height: 96px; display: flex; align-items: center; }
+  }
+  .trustband-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .trustband-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+  }
+  .trustband-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-left: 1px solid var(--color-dust);
+  }
+  .trustband-cell:first-child { border-left: 0; }
+  @media (max-width: 1023px) {
+    .trustband-cell:nth-child(odd) { border-left: 0; }
+    .trustband-cell:nth-child(3), .trustband-cell:nth-child(4) {
+      border-top: 1px solid var(--color-dust);
+      padding-top: 1.5rem;
+    }
+  }
+
+  .trustband-display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--color-ink);
+    font-variation-settings: 'opsz' 60, 'wght' 300;
+  }
+  @media (min-width: 1024px) {
+    .trustband-display { font-size: 2rem; }
+  }
+  .trustband-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ocre);
+  }
+
+  /* ============= H3 Definition Lead ============= */
+  .definition-lead {
+    background-color: var(--color-limestone);
+  }
+  .definition-lead-inner {
+    max-width: 760px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .definition-lead-h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--color-ink);
+    margin: 0;
+    max-width: 22ch;
+  }
+  @media (min-width: 1024px) {
+    .definition-lead-h2 { font-size: 3rem; }
+  }
+  .definition-lead-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .definition-lead-body p {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+  @media (min-width: 1024px) {
+    .definition-lead-body p { font-size: 1.1875rem; }
+  }
+
+  /* ============= H4 Situations ============= */
+  .situations {
+    background-color: var(--color-paper);
+  }
+  .situations-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-end: 3rem;
+  }
+  .situations-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  @media (min-width: 1024px) {
+    .situations-heading { font-size: 2.75rem; }
+  }
+  .situations-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .situations-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .situation-card {
+    background-color: var(--color-pure);
+    padding: 2.5rem;
+    background-image: none;
+    background-size: auto;
+    color: var(--color-ink);
+  }
+  .situation-numeral {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2rem;
+    color: var(--color-ocre);
+    line-height: 1;
+    font-variation-settings: 'opsz' 144, 'wght' 300;
+  }
+  .situation-rule { margin-block: 1rem 1.5rem; }
+  .situation-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+    margin: 0 0 1rem 0;
+    font-variation-settings: 'opsz' 60, 'wght' 400;
+  }
+  .situation-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    margin: 0 0 2rem 0;
+  }
+  .situation-link {
+    margin-top: auto;
+  }
+
+  /* ============= H5 Services Grid ============= */
+  .services-grid {
+    background-color: var(--color-limestone);
+  }
+  .services-grid-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-end: 4rem;
+    max-width: 800px;
+  }
+  .services-grid-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  @media (min-width: 1024px) {
+    .services-grid-heading { font-size: 3rem; }
+  }
+  .services-grid-intro {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    max-width: 60ch;
+  }
+  .services-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .services-list { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .services-list { grid-template-columns: repeat(3, 1fr); }
+  }
+  .service-card {
+    background-image: none;
+    background-size: auto;
+    color: var(--color-ink);
+    padding: 2rem;
+    height: 100%;
+  }
+  .service-numeral {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--color-ocre);
+    font-variation-settings: 'opsz' 144, 'wght' 300;
+  }
+  .service-rule { margin-block: 1rem 1rem; }
+  .service-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+    margin: 0 0 0.75rem 0;
+    font-variation-settings: 'opsz' 60, 'wght' 400;
+  }
+  .service-desc {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-shadow);
+    margin: 0 0 1.5rem 0;
+    flex: 1;
+  }
+  .service-link {
+    margin-top: auto;
+    font-size: 0.875rem;
+  }
+
+  /* ============= H6 Cases ============= */
+  .cases {
+    background-color: var(--color-ink);
+    color: var(--color-limestone);
+  }
+  .cases-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-end: 4rem;
+    max-width: 800px;
+  }
+  .cases-heading {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--color-limestone);
+    margin: 0;
+    font-variation-settings: 'opsz' 144, 'wght' 300;
+  }
+  @media (min-width: 1024px) {
+    .cases-heading { font-size: 3rem; }
+  }
+  .cases-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+  .case-item {
+    max-width: 60ch;
+  }
+  .case-title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--color-limestone);
+    margin: 1rem 0;
+    font-variation-settings: 'opsz' 144, 'wght' 300;
+  }
+  @media (min-width: 1024px) { .case-title { font-size: 2rem; } }
+
+  .case-body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-limestone);
+    opacity: 0.92;
+    margin: 0;
+    max-width: 60ch;
+  }
+  .case-rule {
+    margin-block-start: 1.5rem;
+    background-color: var(--color-ocre);
+    width: 80px;
+  }
+
+  /* ============= H7 Whitepaper ============= */
+  .whitepaper {
+    background-color: var(--color-limestone);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .whitepaper-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: url('/assets/architectuur/sec-02-whitepaper-bg.webp'),
+                      url('/assets/architectuur/sec-02-whitepaper-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.18;
+  }
+  .whitepaper > .container { position: relative; z-index: 1; }
+  .whitepaper-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .whitepaper-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5rem;
+    }
+  }
+  .whitepaper-cover-wrap {
+    text-align: center;
+  }
+  .whitepaper-cover {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin-inline: auto;
+    transform: rotate(-3deg);
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+  .whitepaper-cover:hover {
+    transform: rotate(-1.5deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .whitepaper-cover { transform: none; }
+  }
+
+  .whitepaper-form-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .whitepaper-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--color-ink);
+    margin: 0;
+    max-width: 22ch;
+  }
+  @media (min-width: 1024px) { .whitepaper-heading { font-size: 2.25rem; } }
+  .whitepaper-body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .whitepaper-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .whitepaper-submit { align-self: flex-start; }
+
+  .whitepaper-privacy {
+    margin-top: 0.5rem;
+  }
+
+  /* ============= Form components (herbruikbaar) ============= */
+  .form-todo-note {
+    background-color: var(--color-paper);
+    border-left: 3px solid var(--color-ocre);
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-shadow);
+    line-height: 1.5;
+    max-width: none;
+  }
+  .form-todo-note code {
+    background-color: var(--color-dust);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.85em;
+  }
+
+  .form-field { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-label, .form-legend {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ocre);
+  }
+  .form-input, .form-textarea, .form-select {
+    background-color: var(--color-pure);
+    border: 1px solid var(--color-dust);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-color: var(--color-ink);
+  }
+
+  .form-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .form-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .form-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-dust);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-pure);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: border-color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
+  }
+  .form-radio:has(input:checked) {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-limestone);
+  }
+  .form-radio input { accent-color: var(--color-ocre); }
+
+  .form-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .form-checkbox input[type='checkbox'] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 0.2rem;
+    accent-color: var(--color-ink);
+  }
+
+  /* ============= H8 Team-glimpse ============= */
+  .team-glimpse {
+    background-color: var(--color-paper);
+  }
+  .team-glimpse-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-end: 3rem;
+  }
+  .team-glimpse-heading {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--color-ink);
+    margin: 0;
+    font-variation-settings: 'opsz' 144, 'wght' 300;
+  }
+  @media (min-width: 1024px) { .team-glimpse-heading { font-size: 2.5rem; } }
+
+  .team-glimpse-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  @media (min-width: 768px) {
+    .team-glimpse-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .team-card { margin: 0; }
+  .team-portrait-wrap {
+    background-color: var(--color-dust);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+  }
+  .team-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .team-caption {
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .team-name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.375rem;
+    color: var(--color-ink);
+    margin: 0;
+    font-variation-settings: 'opsz' 60, 'wght' 400;
+  }
+  .team-role {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-shadow);
+    margin: 0;
+  }
+  .team-langs {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    color: var(--color-shadow);
+    margin: 0;
+    letter-spacing: 0.05em;
+  }
+  .team-glimpse-link-wrap {
+    text-align: center;
+    margin-top: 3rem;
+  }
+</style>

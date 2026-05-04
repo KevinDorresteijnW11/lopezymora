@@ -1,0 +1,105 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import SlotCta from '../../../components/SlotCta.astro';
+import { SERVICES, SITE } from '../../../data/site';
+import { LANGS, I18N, type Lang } from '../../../data/i18n';
+import { DIENSTEN_OVERVIEW } from '../../../data/page-content';
+import { SERVICES_I18N } from '../../../data/services-i18n';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const c = DIENSTEN_OVERVIEW[lang];
+const services = SERVICES.map(s => ({ ...s, ...SERVICES_I18N[lang][s.slug] }));
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: `${SITE.url}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: t.diensten, item: `${SITE.url}/${lang}/diensten/` },
+  ],
+};
+---
+
+<Layout
+  lang={lang}
+  title={t.diensten}
+  metaTitle={c.meta.title}
+  description={c.meta.description}
+  pathname="diensten/"
+  ogImage="og-02-diensten.png"
+  jsonLd={JSON.stringify(breadcrumbSchema)}
+>
+  <section class="overview-hero">
+    <div class="container">
+      <Breadcrumb items={[{ label: t.home, href: `/${lang}/` }, { label: t.diensten }]} />
+      <p class="eyebrow">{c.hero.eyebrow}</p>
+      <span class="rule-ocre" aria-hidden="true"></span>
+      <h1 class="overview-h1">{c.hero.h1}</h1>
+      <p class="overview-subkop">{c.hero.subkop}</p>
+    </div>
+  </section>
+
+  <section class="overview-intro section" data-reveal>
+    <div class="container">
+      <div class="overview-intro-inner">
+        {c.intro.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="overview-grid section" data-reveal>
+    <div class="container">
+      <ul class="services-list">
+        {services.map((s) => (
+          <li>
+            <a href={`/${lang}/diensten/${s.slug}/`} class="card service-card">
+              <span class="service-numeral" aria-hidden="true">{s.numeral}</span>
+              <span class="rule-ocre service-rule" aria-hidden="true"></span>
+              <h2 class="service-title">{s.title}</h2>
+              <p class="service-desc">{s.shortDesc}</p>
+              <span class="link-arrow service-link card-reveal">
+                {t.meerInfo} <span class="arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <SlotCta
+    lang={lang}
+    eyebrow={c.slotCta.eyebrow}
+    heading={c.slotCta.heading}
+    body={c.slotCta.body}
+    whatsappMessage={c.slotCta.whatsappMsg}
+  />
+</Layout>
+
+<style>
+  .overview-hero { padding-block: 4rem 2rem; background-color: var(--color-limestone); border-bottom: 1px solid var(--color-dust); }
+  @media (min-width: 1024px) { .overview-hero { padding-block: 6rem 3rem; } }
+  .overview-h1 { font-family: var(--font-display); font-weight: 300; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.02em; color: var(--color-ink); margin: 1rem 0 1.5rem 0; max-width: 18ch; font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50; }
+  @media (min-width: 1024px) { .overview-h1 { font-size: 3.5rem; } }
+  .overview-subkop { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); max-width: 60ch; }
+  @media (min-width: 1024px) { .overview-subkop { font-size: 1.1875rem; } }
+  .overview-intro { background-color: var(--color-paper); }
+  .overview-intro-inner { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+  .overview-intro-inner p { font-size: 1.0625rem; line-height: 1.65; color: var(--color-ink); }
+  .overview-grid { background-color: var(--color-limestone); }
+  .services-list { display: grid; grid-template-columns: 1fr; gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
+  @media (min-width: 640px) { .services-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .services-list { grid-template-columns: repeat(3, 1fr); } }
+  .service-card { background-image: none; background-size: auto; color: var(--color-ink); padding: 2rem; height: 100%; background-color: var(--color-paper); }
+  .service-numeral { font-family: var(--font-display); font-weight: 300; font-size: 1.75rem; line-height: 1; color: var(--color-ocre); font-variation-settings: 'opsz' 144, 'wght' 300; }
+  .service-rule { margin-block: 1rem; width: 32px; }
+  .service-title { font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--color-ink); margin: 0 0 0.75rem 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .service-desc { font-size: 0.9375rem; line-height: 1.55; color: var(--color-shadow); margin: 0 0 1.5rem 0; }
+  .service-link { margin-top: auto; font-size: 0.875rem; }
+</style>

@@ -1,0 +1,298 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import FaqList from '../../../components/FaqList.astro';
+import SlotCta from '../../../components/SlotCta.astro';
+import { SERVICES, SITE } from '../../../data/site';
+import { LANGS, I18N, type Lang } from '../../../data/i18n';
+import { SERVICES_I18N } from '../../../data/services-i18n';
+import { SERVICE_PAGE_STRINGS } from '../../../data/content-strings';
+import { getServicesContent } from '../../../data/services-content/index';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    for (const service of SERVICES) {
+      paths.push({ params: { lang, slug: service.slug }, props: { lang, service } });
+    }
+  }
+  return paths;
+}
+
+const { lang, service } = Astro.props as { lang: Lang; service: typeof SERVICES[number] };
+const t = I18N[lang];
+const sps = SERVICE_PAGE_STRINGS[lang];
+const i18n = SERVICES_I18N[lang][service.slug];
+const content = getServicesContent(lang)[service.slug];
+
+if (!content) throw new Error(`Geen content voor ${lang}/${service.slug}`);
+
+const dateValidFormatted = '01.05.2026';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: content.d7.map((qa) => ({
+    '@type': 'Question',
+    name: qa.question,
+    acceptedAnswer: { '@type': 'Answer', text: qa.answer },
+  })),
+};
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  serviceType: i18n.title,
+  name: i18n.title,
+  provider: { '@id': `${SITE.url}/#organization` },
+  areaServed: { '@type': 'AdministrativeArea', name: 'Comunidad Valenciana' },
+  description: i18n.metaDescription,
+  url: `${SITE.url}/${lang}/diensten/${service.slug}/`,
+  inLanguage: lang,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: `${SITE.url}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: t.diensten, item: `${SITE.url}/${lang}/diensten/` },
+    { '@type': 'ListItem', position: 3, name: i18n.title, item: `${SITE.url}/${lang}/diensten/${service.slug}/` },
+  ],
+};
+
+const relatedServices = content.d10.map((rel) => {
+  const svc = SERVICES.find((s) => s.slug === rel.slug);
+  if (!svc) return null;
+  const relI18n = SERVICES_I18N[lang][svc.slug];
+  return { ...svc, ...relI18n, lead: rel.lead };
+}).filter((s): s is NonNullable<typeof s> => s !== null);
+---
+
+<Layout
+  lang={lang}
+  title={i18n.title}
+  metaTitle={i18n.metaTitle}
+  description={i18n.metaDescription}
+  pathname={`diensten/${service.slug}/`}
+  ogImage="og-02-diensten.png"
+  whatsappMessage={content.d9.whatsappMessage}
+  jsonLd={[JSON.stringify(faqSchema), JSON.stringify(serviceSchema), JSON.stringify(breadcrumbSchema)]}
+>
+  {/* D1 — Mini-hero */}
+  <section class="service-hero">
+    <div class="container">
+      <div class="service-hero-grid">
+        <aside class="service-hero-meta">
+          <Breadcrumb items={[
+            { label: t.home, href: `/${lang}/` },
+            { label: t.diensten, href: `/${lang}/diensten/` },
+            { label: i18n.title },
+          ]} />
+          <p class="datestamp">Vigente · {dateValidFormatted}</p>
+        </aside>
+        <div class="service-hero-main">
+          <p class="eyebrow">{i18n.title}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h1 class="service-h1">{content.h1}</h1>
+          <p class="service-subkop">{content.subkop}</p>
+        </div>
+        <div class="service-hero-numeral" aria-hidden="true">{service.numeral}</div>
+      </div>
+    </div>
+  </section>
+
+  {/* D2 — Antwoord-eerst */}
+  <section class="service-answer section" data-reveal>
+    <div class="container">
+      <div class="service-answer-inner">
+        <p class="eyebrow">{sps.d2Eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <p class="body-lead">{content.d2Body}</p>
+        <span class="rule-ocre rule-ocre--wide" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  {/* D3 — Wat valt eronder */}
+  <section class="service-scope section" data-reveal>
+    <div class="container">
+      <div class="service-scope-grid">
+        <div class="service-scope-intro">
+          <h2 class="service-scope-heading">{sps.d3Heading}</h2>
+          {content.d3Intro && <p class="service-scope-intro-body">{content.d3Intro}</p>}
+        </div>
+        <ol class="service-scope-list">
+          {content.d3Items.map((item, i) => (
+            <li class="service-scope-item">
+              <span class="service-scope-numeral" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="rule-ocre service-scope-rule" aria-hidden="true"></span>
+              <div class="service-scope-content">
+                <h3 class="service-scope-item-title">{item.title}</h3>
+                <p class="service-scope-item-body">{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {/* D4 — Voor wie typisch */}
+  <section class="service-audience section" data-reveal>
+    <div class="container">
+      <p class="eyebrow">{sps.d4Eyebrow}</p>
+      <span class="rule-ocre" aria-hidden="true"></span>
+      <h2 class="service-audience-heading">{sps.d4Heading}</h2>
+      <div class="service-audience-grid">
+        {content.d4.map((profile) => (
+          <article class="service-audience-card">
+            <p class="eyebrow service-audience-eyebrow">{profile.eyebrow}</p>
+            <p class="service-audience-body">{profile.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* D5 — Werkwijze */}
+  <section class="service-method section" data-reveal>
+    <div class="container">
+      <div class="service-method-header">
+        <p class="eyebrow">{sps.d5Eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="service-method-heading">{sps.d5Heading}</h2>
+      </div>
+      <ol class="service-method-list">
+        {content.d5.map((step, i) => (
+          <li class="service-method-step">
+            <span class="service-method-numeral" aria-hidden="true">{i + 1}</span>
+            <span class="rule-ocre service-method-rule" aria-hidden="true"></span>
+            <h3 class="service-method-step-title">{step.title}</h3>
+            <p class="service-method-step-body">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* D6 — Casus */}
+  <section class="service-case" data-reveal>
+    <div class="container">
+      <div class="service-case-inner">
+        <p class="eyebrow eyebrow--on-dark">{sps.d6Eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="service-case-title">{content.d6.title}</h2>
+        <p class="service-case-body">{content.d6.body}</p>
+      </div>
+    </div>
+  </section>
+
+  {/* D7 — FAQ */}
+  <FaqList eyebrow={sps.d7Eyebrow} heading={sps.d7Heading} items={content.d7} />
+
+  {/* D8 — Disclaimer */}
+  <p class="disclaimer-strip" role="note">{content.d8}</p>
+
+  {/* D9 — Slot-CTA */}
+  <SlotCta
+    lang={lang}
+    eyebrow={`${sps.d9Eyebrow} · ${i18n.title}`}
+    heading={content.d9.heading}
+    body={content.d9.subkop}
+    whatsappMessage={content.d9.whatsappMessage}
+  />
+
+  {/* D10 — Verwante disciplines */}
+  <section class="service-related section" data-reveal>
+    <div class="container">
+      <div class="service-related-header">
+        <p class="eyebrow">{sps.d10Eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="service-related-heading">{sps.d10Heading}</h2>
+      </div>
+      <div class="service-related-grid">
+        {relatedServices.map((rel) => (
+          <a href={`/${lang}/diensten/${rel.slug}/`} class="card service-related-card">
+            <span class="service-numeral" aria-hidden="true">{rel.numeral}</span>
+            <span class="rule-ocre service-rule" aria-hidden="true"></span>
+            <h3 class="service-title">{rel.title}</h3>
+            <p class="service-related-lead">{rel.lead}</p>
+            <span class="link-arrow service-link card-reveal">
+              {t.naarDienstpagina} <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .service-hero { padding-block: 4rem 3rem; background-color: var(--color-limestone); border-bottom: 1px solid var(--color-dust); }
+  @media (min-width: 1024px) { .service-hero { padding-block: 6rem 4rem; } }
+  .service-hero-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; position: relative; }
+  @media (min-width: 1024px) { .service-hero-grid { grid-template-columns: 1fr 4fr 1fr; gap: 3rem; } }
+  .service-hero-meta { display: flex; flex-direction: column; gap: 1rem; }
+  .service-hero-main { display: flex; flex-direction: column; gap: 1rem; }
+  .service-h1 { font-family: var(--font-display); font-weight: 300; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; color: var(--color-ink); margin: 0; max-width: 30ch; font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50; }
+  @media (min-width: 768px) { .service-h1 { font-size: 2.25rem; } }
+  @media (min-width: 1024px) { .service-h1 { font-size: 2.75rem; } }
+  .service-subkop { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); max-width: 60ch; margin: 0; }
+  @media (min-width: 1024px) { .service-subkop { font-size: 1.1875rem; } }
+  .service-hero-numeral { display: none; }
+  @media (min-width: 1024px) { .service-hero-numeral { display: block; font-family: var(--font-display); font-weight: 300; font-size: 6rem; line-height: 1; color: var(--color-ocre); opacity: 0.4; text-align: right; align-self: end; font-variation-settings: 'opsz' 144, 'wght' 300; } }
+  .service-answer { background-color: var(--color-paper); }
+  .service-answer-inner { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 1.5rem; }
+  .service-scope { background-color: var(--color-limestone); }
+  .service-scope-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+  @media (min-width: 1024px) { .service-scope-grid { grid-template-columns: 5fr 7fr; gap: 4rem; } }
+  .service-scope-intro { display: flex; flex-direction: column; gap: 1rem; }
+  .service-scope-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 18ch; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  @media (min-width: 1024px) { .service-scope-heading { font-size: 2rem; } }
+  .service-scope-intro-body { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); }
+  .service-scope-list { display: flex; flex-direction: column; gap: 2.5rem; list-style: none; padding: 0; margin: 0; }
+  .service-scope-item { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
+  .service-scope-numeral { font-family: var(--font-display); font-weight: 300; font-size: 2rem; line-height: 1; color: var(--color-ocre); font-variation-settings: 'opsz' 144, 'wght' 300; font-variant-numeric: lining-nums; }
+  .service-scope-rule { grid-column: 1; grid-row: 2; margin-top: 0.5rem; }
+  .service-scope-content { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 0.5rem; }
+  .service-scope-item-title { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.3; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  @media (min-width: 1024px) { .service-scope-item-title { font-size: 1.375rem; } }
+  .service-scope-item-body { font-size: 0.9375rem; line-height: 1.55; color: var(--color-shadow); margin: 0; max-width: 60ch; }
+  .service-audience { background-color: var(--color-paper); }
+  .service-audience-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 1rem 0 3rem 0; max-width: 22ch; }
+  @media (min-width: 1024px) { .service-audience-heading { font-size: 2.25rem; } }
+  .service-audience-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+  @media (min-width: 768px) { .service-audience-grid { grid-template-columns: repeat(3, 1fr); } }
+  .service-audience-card { background-color: var(--color-pure); border: 1px solid var(--color-dust); border-radius: var(--radius-sm); padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .service-audience-eyebrow { color: var(--color-ocre); }
+  .service-audience-body { font-size: 1rem; line-height: 1.6; color: var(--color-ink); margin: 0; }
+  .service-method { background-color: var(--color-limestone); }
+  .service-method-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .service-method-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .service-method-heading { font-size: 2.25rem; } }
+  .service-method-list { display: grid; grid-template-columns: 1fr; gap: 2.5rem; list-style: none; padding: 0; margin: 0; }
+  @media (min-width: 768px) { .service-method-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .service-method-list { grid-template-columns: repeat(4, 1fr); gap: 2rem; } }
+  .service-method-step { display: flex; flex-direction: column; gap: 0.75rem; }
+  .service-method-numeral { font-family: var(--font-display); font-weight: 300; font-size: 3.5rem; line-height: 1; color: var(--color-ocre); font-variation-settings: 'opsz' 144, 'wght' 300; font-variant-numeric: lining-nums; }
+  .service-method-rule { width: 32px; }
+  .service-method-step-title { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.2; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .service-method-step-body { font-size: 0.9375rem; line-height: 1.55; color: var(--color-shadow); margin: 0; }
+  .service-case { background-color: var(--color-ink); color: var(--color-limestone); padding-block: 5rem; }
+  @media (min-width: 1024px) { .service-case { padding-block: 7.5rem; } }
+  .service-case-inner { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+  .service-case-title { font-family: var(--font-display); font-weight: 300; font-size: 1.5rem; line-height: 1.2; color: var(--color-limestone); margin: 0.5rem 0; font-variation-settings: 'opsz' 144, 'wght' 300; }
+  @media (min-width: 1024px) { .service-case-title { font-size: 2rem; } }
+  .service-case-body { font-size: 1.0625rem; line-height: 1.65; color: var(--color-limestone); margin: 0; max-width: 60ch; opacity: 0.92; }
+  .service-related { background-color: var(--color-limestone); }
+  .service-related-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .service-related-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.15; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .service-related-heading { font-size: 1.875rem; } }
+  .service-related-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 768px) { .service-related-grid { grid-template-columns: repeat(3, 1fr); } }
+  .service-related-card { background-color: var(--color-paper); background-image: none; background-size: auto; color: var(--color-ink); padding: 2rem; }
+  .service-related-lead { font-size: 0.9375rem; line-height: 1.55; color: var(--color-shadow); margin: 0 0 1.5rem 0; flex: 1; }
+  .service-numeral { font-family: var(--font-display); font-weight: 300; font-size: 1.75rem; line-height: 1; color: var(--color-ocre); font-variation-settings: 'opsz' 144, 'wght' 300; }
+  .service-rule { margin-block: 1rem; width: 32px; }
+  .service-title { font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--color-ink); margin: 0 0 0.75rem 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .service-link { margin-top: auto; font-size: 0.875rem; }
+</style>

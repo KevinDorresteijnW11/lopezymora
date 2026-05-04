@@ -1,0 +1,49 @@
+---
+/**
+ * WhatsApp vaste knop rechtsonder — designrichting Algemene componenten.
+ * Custom geometrische glyph (geen iconenpakket conform §7.5).
+ * Werkt zonder JS — gewoon een <a> met wa.me deeplink.
+ */
+import { whatsappLink } from '../data/site';
+import { I18N, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  /** Pagina-context-bericht voor voorgedefinieerde WhatsApp intro */
+  message?: string;
+}
+
+const { lang, message } = Astro.props;
+const t = I18N[lang];
+const href = whatsappLink(message || t.whatsappDefaultMessage);
+---
+
+<a
+  href={href}
+  class="whatsapp-fab"
+  aria-label={t.whatsappAriaLabel}
+  target="_blank"
+  rel="noopener"
+>
+  <svg
+    width="28"
+    height="28"
+    viewBox="0 0 28 28"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <!-- Custom geometrische spreekballon-glyph — kalksteen-wit op goud-oker fill.
+         Geen WhatsApp-merkmark; eigen typografisch teken zoals designrichting §7.5 vraagt. -->
+    <path
+      d="M5 6h18v13.5h-9.5L8 23v-3.5H5z"
+      stroke="currentColor"
+      stroke-width="1.5"
+      fill="none"
+      stroke-linejoin="miter"
+    />
+    <circle cx="11" cy="13" r="1" fill="currentColor" />
+    <circle cx="14" cy="13" r="1" fill="currentColor" />
+    <circle cx="17" cy="13" r="1" fill="currentColor" />
+  </svg>
+</a>

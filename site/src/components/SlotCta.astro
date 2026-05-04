@@ -1,0 +1,131 @@
+---
+/**
+ * Slot-CTA — herbruikbaar afsluitend blok op homepage H9, dienst D9, situatie S8, over ons O8.
+ * Designrichting H9: inktblauw bg, gecentreerde compositie (uitzondering op asymmetrie),
+ * primaire CTA met goud-oker fill als visueel hoogtepunt + secundaire WhatsApp-link.
+ */
+import { whatsappLink } from '../data/site';
+import { I18N, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  eyebrow?: string;
+  heading: string;
+  body: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  whatsappMessage?: string;
+  /** Toggle achtergrond — sommige pagina's roteren bg-kleuren */
+  variant?: 'ink' | 'limestone';
+}
+
+const {
+  lang,
+  eyebrow,
+  heading,
+  body,
+  ctaLabel,
+  ctaHref,
+  whatsappMessage,
+  variant = 'ink',
+} = Astro.props;
+const t = I18N[lang];
+const finalEyebrow = eyebrow || t.reserveerCta;
+const finalCtaLabel = ctaLabel || t.reserveerCta;
+const finalCtaHref = ctaHref || `/${lang}/contact/#booking-tba`;
+const finalWhatsappMessage = whatsappMessage || t.whatsappDefaultMessage;
+---
+
+<section class={`slot-cta slot-cta--${variant}`} data-reveal>
+  <div class="container">
+    <div class="slot-cta-inner">
+      <p class="eyebrow">{finalEyebrow}</p>
+      <span class="rule-ocre" aria-hidden="true"></span>
+      <h2 class="slot-cta-heading">{heading}</h2>
+      <p class="slot-cta-body">{body}</p>
+      <div class="slot-cta-actions">
+        <a href={finalCtaHref} class="btn btn-ocre">{finalCtaLabel}</a>
+        <a
+          href={whatsappLink(finalWhatsappMessage)}
+          class="link-arrow slot-cta-secondary"
+          target="_blank"
+          rel="noopener"
+        >
+          {t.whatsappLiever} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .slot-cta {
+    padding-block: 6rem;
+  }
+  @media (min-width: 1024px) {
+    .slot-cta { padding-block: 10rem; }
+  }
+  .slot-cta--ink {
+    background-color: var(--color-ink);
+    color: var(--color-limestone);
+  }
+  .slot-cta--limestone {
+    background-color: var(--color-limestone);
+    color: var(--color-ink);
+  }
+
+  .slot-cta-inner {
+    max-width: 760px;
+    margin-inline: auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .slot-cta--ink .eyebrow,
+  .slot-cta--ink .rule-ocre {
+    color: var(--color-ocre);
+  }
+
+  .slot-cta-heading {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2.5rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: inherit;
+    font-variation-settings: 'opsz' 144, 'wght' 300;
+    margin: 0;
+    max-width: 18ch;
+  }
+  @media (min-width: 1024px) {
+    .slot-cta-heading { font-size: 3.5rem; }
+  }
+
+  .slot-cta-body {
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: inherit;
+    max-width: 60ch;
+    margin: 0;
+    opacity: 0.92;
+  }
+
+  .slot-cta-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    margin-block-start: 1rem;
+  }
+  @media (min-width: 640px) {
+    .slot-cta-actions {
+      flex-direction: row;
+      gap: 1.5rem;
+    }
+  }
+  .slot-cta-secondary { color: inherit; }
+  .slot-cta--ink .slot-cta-secondary { color: var(--color-limestone); }
+</style>

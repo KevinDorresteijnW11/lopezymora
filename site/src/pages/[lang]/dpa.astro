@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import LegalStub from '../../components/LegalStub.astro';
+import { LANGS, I18N, type Lang } from '../../data/i18n';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const titles: Record<Lang, string> = { nl: 'Verwerkersovereenkomst', es: 'Contrato de encargo de tratamiento', ca: 'Contracte d’encàrrec de tractament', en: 'Data processing agreement' };
+---
+
+<Layout
+  lang={lang}
+  title={titles[lang]}
+  description="Standaard verwerkersovereenkomst conform RGPD."
+  pathname="dpa/"
+  noindex={true}
+  ogImage="og-01-homepage.png"
+>
+  <div class="container" style="padding-top:2rem;">
+    <Breadcrumb items={[{ label: t.home, href: `/${lang}/` }, { label: titles[lang] }]} />
+  </div>
+  <LegalStub
+    lang={lang}
+    type="dpa"
+    heading={titles[lang]}
+    intro="Standaard verwerkersovereenkomst conform artikel 28 RGPD."
+    complianceNote="Compliance-agent levert standaard verwerkersovereenkomst (4 talen)."
+    topics={['Partijen', 'Onderwerp en duur', 'Aard en doel', 'Categorieën gegevens', 'Verplichtingen verwerker', 'Subverwerkers', 'Beveiliging', 'Toepasselijk recht']}
+  />
+</Layout>

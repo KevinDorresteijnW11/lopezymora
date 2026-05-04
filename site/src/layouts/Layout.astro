@@ -1,0 +1,233 @@
+---
+/**
+ * Hoofd-layout — alle pagina's laden hier doorheen.
+ * Verzorgt:
+ * - <head> met meta, OG, Twitter, hreflang, canonical
+ * - Schema.org Organization + LegalService + ProfessionalService + AccountingService basis-JSON-LD
+ * - Font-preload (woff2 variable)
+ * - Globale CSS
+ * - Header + main + Footer + WhatsApp FAB + CookieBanner
+ */
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import NoticeBanner from '../components/NoticeBanner.astro';
+import { SITE, LANGUAGES, IS_STAGING } from '../data/site';
+import { LANG_LABELS, type Lang } from '../data/i18n';
+
+interface Props {
+  /** Taalcode voor deze pagina */
+  lang: Lang;
+  /** Pagina-titel zonder branding-suffix; wordt aangevuld met " · López & Mora" */
+  title: string;
+  /** Volledige meta-titel — als gezet, gebruikt deze in plaats van title + suffix */
+  metaTitle?: string;
+  description: string;
+  /** Pad t.o.v. site-root, zonder taalprefix. Bv. 'diensten/fiscaal-advies/' */
+  pathname: string;
+  /** OG-afbeelding pad t.o.v. /assets/og/ */
+  ogImage?: string;
+  /** Voor pagina-types: 'website' (default) of 'article' */
+  ogType?: 'website' | 'article';
+  /** Schakelt transparante header in (alleen homepage / pagina's met dark hero) */
+  transparentHeader?: boolean;
+  /** WhatsApp-context-bericht voor de FAB op deze pagina */
+  whatsappMessage?: string;
+  /** Extra JSON-LD (FAQPage, BreadcrumbList, Service) — als string, ingevoegd in head */
+  jsonLd?: string | string[];
+  /** Zet `noindex` voor utility-pagina's */
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  metaTitle,
+  description,
+  pathname,
+  ogImage = 'og-01-homepage.png',
+  ogType = 'website',
+  transparentHeader = false,
+  whatsappMessage,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+// Staging = altijd noindex op alle pagina's (test-domein concurreert anders met productie).
+// Buiten staging: NL is enige live-taal; ES/CA/EN tonen concept-banner + noindex tot R2 klaar is.
+const isConceptLang = lang !== 'nl';
+const effectiveNoindex = IS_STAGING || noindex || isConceptLang;
+
+const fullTitle = metaTitle || `${title} · ${SITE.shortName}`;
+const canonicalUrl = new URL(`/${lang}/${pathname}`, SITE.url).toString();
+const ogImageUrl = new URL(`/assets/og/${ogImage}`, SITE.url).toString();
+
+// Hreflang — alle 4 talen verwijzen naar hun eigen URL.
+const hreflangEntries = LANGUAGES.map((l) => ({
+  hreflang: l.code,
+  href: `${SITE.url}/${l.code}/${pathname}`,
+}));
+
+// OG locale per taal
+const ogLocaleMap: Record<Lang, string> = {
+  nl: 'nl_NL',
+  es: 'es_ES',
+  ca: 'ca_ES',
+  en: 'en_GB',
+};
+
+// Schema.org Organization basis — verschijnt op elke pagina conform projectfundament §8.2
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['Organization', 'LegalService', 'ProfessionalService', 'AccountingService'],
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.name,
+  alternateName: 'López & Mora',
+  url: SITE.url,
+  logo: `${SITE.url}/assets/logo/logo-01-origineel-transparant.png`,
+  email: SITE.email,
+  telephone: SITE.phone,
+  foundingDate: SITE.foundingDate,
+  founder: SITE.founderNames.map((name) => ({ '@type': 'Person', name })),
+  priceRange: '€€€',
+  areaServed: {
+    '@type': 'AdministrativeArea',
+    name: 'Comunidad Valenciana',
+  },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.address.streetAddress,
+    addressLocality: SITE.address.addressLocality,
+    addressRegion: SITE.address.addressRegion,
+    postalCode: SITE.address.postalCode,
+    addressCountry: SITE.address.addressCountry,
+  },
+  knowsLanguage: ['es', 'ca', 'en', 'nl'],
+  description:
+    'Multidisciplinair adviesbureau in Comunidad Valenciana — juridisch, fiscaal en administratief advies onder één regie voor investeerders, ondernemers en internationale residenten.',
+};
+
+const additionalLd = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {effectiveNoindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {/* Hreflang — projectfundament §8.2, concept §1 */}
+    {hreflangEntries.map((e) => (
+      <link rel="alternate" hreflang={e.hreflang} href={e.href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE.url}/es/${pathname}`} />
+
+    {/* Open Graph + Twitter — projectfundament §8.2: AI-systemen gebruiken deze voor previews */}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocaleMap[lang]} />
+    {Object.entries(ogLocaleMap).filter(([l]) => l !== lang).map(([, v]) => (
+      <meta property="og:locale:alternate" content={v} />
+    ))}
+    <meta property="og:site_name" content={SITE.name} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {/* Theme — past in palet, geen donker mode */}
+    <meta name="theme-color" content="#F5F1EA" />
+    <meta name="color-scheme" content="light only" />
+
+    {/* Favicons — fallback naar logo. Een SVG-favicon zou beter zijn maar logo is PNG. */}
+    <link rel="icon" type="image/png" href="/assets/logo/logo-03-inktblauw.png" />
+    <link rel="apple-touch-icon" href="/assets/logo/logo-03-inktblauw.png" />
+
+    {/* Font preload — Fraunces (display) + Inter (body) variable woff2.
+        crossorigin verplicht voor preload van fonts. */}
+    <link
+      rel="preload"
+      href="/fonts/Fraunces-VariableFont.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/Inter-VariableFont.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    {/* JSON-LD basis — Organization op elke pagina */}
+    <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
+
+    {/* Pagina-specifieke JSON-LD — FAQPage, BreadcrumbList, Service, etc. */}
+    {additionalLd.map((ld) => (
+      <script type="application/ld+json" set:html={ld} />
+    ))}
+  </head>
+  <body>
+    {isConceptLang && <NoticeBanner lang={lang} />}
+    <Header
+      lang={lang}
+      currentPath={Astro.url.pathname}
+      transparentOverHero={transparentHeader}
+    />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+    <WhatsAppFab lang={lang} message={whatsappMessage} />
+    <CookieBanner lang={lang} />
+
+    {/* IntersectionObserver-wrapper voor reveal-animatie — designrichting §2.
+        CSS-default = eindstaat (opacity 1). Pas als JS markeert dat IO klaar is,
+        wisselen we naar startstaat. Dat voorkomt content-verberging bij geen JS. */}
+    <script>
+      // Reveal-animatie initialiseren — designrichting §2 fallback-discipline.
+      // Volgorde:
+      //   1. CSS-default toont alle [data-reveal] op opacity 1 (eindstaat).
+      //   2. JS zet [data-reveal-ready] op <html>, waardoor CSS [data-reveal] naar opacity 0 schakelt.
+      //   3. IO zet [data-revealed="true"] op elementen die in viewport komen → opacity 1.
+      // Bij JS-uit OF prefers-reduced-motion = stap 2 wordt overgeslagen → alles blijft zichtbaar.
+      const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (motionOk && 'IntersectionObserver' in window) {
+        const root = document.documentElement;
+        root.setAttribute('data-reveal-ready', 'true');
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                (entry.target as HTMLElement).setAttribute('data-revealed', 'true');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
+        );
+
+        document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

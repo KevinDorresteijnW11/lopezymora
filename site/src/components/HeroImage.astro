@@ -1,0 +1,76 @@
+---
+/**
+ * HeroImage — laat een architectonisch beeld zien met WebP-eerst, JPG-fallback.
+ * Vervangt HeroPlaceholder zodra echte beelden beschikbaar zijn (Beeldbriefing v2).
+ *
+ * Designrichting §5 Laag 1: documentaire stijl, geen behandelingsfilters in CSS;
+ * de beelden zijn al editorial-correct gegenereerd in Gemini en gecropt.
+ *
+ * Performance:
+ *   - WebP eerst (gemiddeld 50% kleiner dan JPG)
+ *   - eager loading alleen voor above-the-fold (homepage hero, situatie-hero)
+ *   - decoding="async" voor render-prioriteit
+ *   - width/height verplicht om CLS te voorkomen
+ */
+
+interface Props {
+  /** Beeld-ID uit /architectuur/ — bv. 'hero-01-homepage' of 'sec-02-whitepaper-bg' */
+  id: string;
+  /** Alt-tekst — beschrijvend, zonder "afbeelding van" */
+  alt: string;
+  /** Native breedte (gebruikt voor aspect-ratio + lazy/eager-hint) */
+  width: number;
+  /** Native hoogte */
+  height: number;
+  /** Above-the-fold? Dan eager + fetchpriority=high. Default lazy. */
+  priority?: boolean;
+  /** Extra CSS-klasse */
+  class?: string;
+  /** Object-fit gedrag — default 'cover' */
+  objectFit?: 'cover' | 'contain';
+  /** Sizes-attribuut voor responsive serving (toekomstig srcset) */
+  sizes?: string;
+}
+
+const {
+  id,
+  alt,
+  width,
+  height,
+  priority = false,
+  class: className = '',
+  objectFit = 'cover',
+  sizes,
+} = Astro.props;
+
+const webpSrc = `/assets/architectuur/${id}.webp`;
+const jpgSrc = `/assets/architectuur/${id}.jpg`;
+---
+
+<picture class={`hero-image ${className}`}>
+  <source srcset={webpSrc} type="image/webp" />
+  <img
+    src={jpgSrc}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding="async"
+    sizes={sizes}
+    style={`object-fit: ${objectFit};`}
+  />
+</picture>
+
+<style>
+  .hero-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

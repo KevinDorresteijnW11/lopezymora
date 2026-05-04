@@ -1,0 +1,36 @@
+# Project-root .gitignore
+# We pushen alleen de /site map (Astro-bron) naar git.
+# Bron-documenten, intake-zips en uitgepakte assets blijven lokaal.
+
+# Astro build artifacts (extra layer naast site/.gitignore)
+site/dist/
+site/.astro/
+site/node_modules/
+
+# Source documents — bron-input van strateeg/concept/design/copy-fase
+*.md
+!site/**/*.md
+!OPLEVERING-CHECKLIST.md
+!README.md
+
+# Source assets — bron-zips en uitgepakte mappen
+*.zip
+*.docx
+*.pdf
+files_extracted/
+files2_extracted/
+
+# Original asset PNGs in project-root (kopieën staan in site/public/assets/)
+Logo_L&M_azul.png
+logo-pared.png
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db
+
+# Environment vars
+.env
+.env.local
+.env.production

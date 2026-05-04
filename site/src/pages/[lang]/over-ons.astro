@@ -1,0 +1,267 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import HeroImage from '../../components/HeroImage.astro';
+import SlotCta from '../../components/SlotCta.astro';
+import { SITE } from '../../data/site';
+import { LANGS, I18N, type Lang } from '../../data/i18n';
+import { ABOUT } from '../../data/page-content-extra';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const c = ABOUT[lang];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: `${SITE.url}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: t.overOns, item: `${SITE.url}/${lang}/over-ons/` },
+  ],
+};
+
+const teamMembers = [
+  { svg: '/assets/team/team-i.svg', numeral: 'I' },
+  { svg: '/assets/team/team-ii.svg', numeral: 'II' },
+  { svg: '/assets/team/team-iii.svg', numeral: 'III' },
+  { svg: '/assets/team/team-iv.svg', numeral: 'IV' },
+  { svg: '/assets/team/team-v.svg', numeral: 'V' },
+  { svg: '/assets/team/team-vi.svg', numeral: 'VI' },
+];
+---
+
+<Layout
+  lang={lang}
+  title={t.overOns}
+  metaTitle={c.meta.title}
+  description={c.meta.description}
+  pathname="over-ons/"
+  ogImage="og-03-overons.png"
+  jsonLd={JSON.stringify(breadcrumbSchema)}
+>
+  <section class="about-hero">
+    <div class="about-hero-image" aria-hidden="true">
+      <HeroImage id="hero-05-overons" alt="" width={2400} height={1200} priority={true} />
+      <div class="about-hero-overlay"></div>
+    </div>
+    <div class="container about-hero-content">
+      <Breadcrumb items={[{ label: t.home, href: `/${lang}/` }, { label: t.overOns }]} />
+      <p class="eyebrow about-hero-eyebrow">{c.hero.eyebrow}</p>
+      <span class="rule-ocre about-hero-rule" aria-hidden="true"></span>
+      <h1 class="about-h1">
+        {c.hero.h1.map((line) => <span>{line}</span>)}
+      </h1>
+      <p class="about-subkop">{c.hero.subkop}</p>
+    </div>
+  </section>
+
+  <section class="about-timeline section-lg" data-reveal>
+    <div class="container">
+      <div class="about-timeline-header">
+        <p class="eyebrow">{c.timeline.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="about-timeline-heading">{c.timeline.heading}</h2>
+      </div>
+      <ol class="timeline-list">
+        {c.timeline.items.map((item) => (
+          <li class="timeline-item">
+            <span class="timeline-anchor" aria-hidden="true"></span>
+            <span class="timeline-year">{item.year}</span>
+            <h3 class="timeline-title">{item.title}</h3>
+            <p class="timeline-body">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="about-office section" data-reveal>
+    <div class="container">
+      <div class="about-office-grid">
+        <div class="about-office-image-wrap">
+          <img src="/assets/sectie/logo-pared.png" alt={c.office.imageAlt} width="1200" height="900" loading="lazy" decoding="async" class="about-office-image" />
+        </div>
+        <div class="about-office-text">
+          <p class="eyebrow">{c.office.eyebrow}</p>
+          <span class="rule-ocre" aria-hidden="true"></span>
+          <h2 class="about-office-heading">{c.office.heading}</h2>
+          {c.office.paragraphs.map((p) => <p>{p}</p>)}
+          <a href={`/${lang}/contact/`} class="link-arrow">{c.office.linkText} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-team section-lg" data-reveal>
+    <div class="container">
+      <div class="about-team-header">
+        <p class="eyebrow">{c.team.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="about-team-heading">{c.team.heading}</h2>
+        <p class="about-team-intro"><strong class="todo-tag">{c.team.intro}</strong></p>
+      </div>
+      <div class="about-team-grid">
+        {teamMembers.map((m) => (
+          <figure class="about-team-card">
+            <div class="about-team-portrait-wrap">
+              <img src={m.svg} alt={`Portret-placeholder ${m.numeral}`} width="400" height="500" loading="lazy" decoding="async" class="about-team-portrait" />
+            </div>
+            <figcaption class="about-team-caption">
+              <p class="team-name">[TODO-OPDRACHTGEVER]</p>
+              <p class="team-role">[TODO]</p>
+              <p class="team-langs">[TODO]</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="about-method" data-reveal>
+    <div class="container">
+      <div class="about-method-header">
+        <p class="eyebrow eyebrow--on-dark">{c.method.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="about-method-heading">{c.method.heading}</h2>
+        <p class="about-method-intro">{c.method.intro}</p>
+      </div>
+      <div class="about-method-grid">
+        {c.method.principles.map((p) => (
+          <article class="about-method-card">
+            <span class="about-method-numeral" aria-hidden="true">{p.numeral}</span>
+            <span class="rule-ocre about-method-rule" aria-hidden="true"></span>
+            <h3 class="about-method-card-title">{p.numeral} — {p.title}</h3>
+            <p class="about-method-card-body">{p.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="about-coop section" data-reveal>
+    <div class="container">
+      <div class="about-coop-inner">
+        <p class="eyebrow">{c.coop.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="about-coop-heading">{c.coop.heading}</h2>
+        {c.coop.paragraphs.map((p) => <p>{p}</p>)}
+        <a href={`/${lang}/diensten/cooperaties/`} class="link-arrow">{c.coop.linkText} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-anchoring section" data-reveal>
+    <div class="container">
+      <div class="about-anchoring-header">
+        <p class="eyebrow">{c.anchoring.eyebrow}</p>
+        <span class="rule-ocre" aria-hidden="true"></span>
+        <h2 class="about-anchoring-heading">{c.anchoring.heading}</h2>
+      </div>
+      <div class="about-anchoring-grid">
+        <div class="about-anchoring-block">
+          <h3 class="about-anchoring-block-title">{c.anchoring.eu.title}</h3>
+          <p>{c.anchoring.eu.body}</p>
+          <p class="about-anchoring-todo"><strong>{c.anchoring.eu.todo}</strong></p>
+        </div>
+        <div class="about-anchoring-block">
+          <h3 class="about-anchoring-block-title">{c.anchoring.associations.title}</h3>
+          <p class="about-anchoring-todo"><strong>{c.anchoring.associations.todo}</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SlotCta
+    lang={lang}
+    eyebrow={c.slotCta.eyebrow}
+    heading={c.slotCta.heading}
+    body={c.slotCta.body}
+    whatsappMessage={c.slotCta.whatsappMsg}
+  />
+</Layout>
+
+<style>
+  .about-hero { position: relative; min-height: 60vh; max-height: 600px; display: flex; align-items: flex-end; color: var(--color-limestone); overflow: hidden; padding-block: 8rem 4rem; }
+  @media (min-width: 1024px) { .about-hero { padding-block: 10rem 5rem; } }
+  .about-hero-image { position: absolute; inset: 0; z-index: 0; }
+  .about-hero-image :global(.hero-image), .about-hero-image :global(.hero-image img) { width: 100%; height: 100%; object-fit: cover; }
+  .about-hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 30, 58, 0.4) 0%, rgba(14, 30, 58, 0.8) 80%); z-index: 1; }
+  .about-hero-content { position: relative; z-index: 2; width: 100%; }
+  .about-hero-eyebrow { color: var(--color-ocre); }
+  .about-hero-rule { background-color: var(--color-ocre); }
+  .about-h1 { font-family: var(--font-display); font-weight: 300; font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--color-limestone); margin: 1rem 0 2rem 0; max-width: 18ch; font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50; }
+  .about-h1 span { display: block; }
+  @media (min-width: 768px) { .about-h1 { font-size: 2.75rem; } }
+  @media (min-width: 1024px) { .about-h1 { font-size: 3.5rem; } }
+  .about-subkop { font-size: 1.0625rem; line-height: 1.6; color: var(--color-limestone); max-width: 60ch; opacity: 0.95; }
+  @media (min-width: 1024px) { .about-subkop { font-size: 1.1875rem; } }
+  .about-timeline { background-color: var(--color-limestone); }
+  .about-timeline-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 4rem; }
+  .about-timeline-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .about-timeline-heading { font-size: 2.5rem; } }
+  .timeline-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 0; }
+  @media (min-width: 1024px) { .timeline-list { grid-template-columns: repeat(5, 1fr); gap: 1rem; position: relative; } .timeline-list::before { content: ''; position: absolute; top: 4px; left: 0; right: 0; height: 1px; background-color: var(--color-ocre); } }
+  .timeline-item { position: relative; padding: 1rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  @media (min-width: 1024px) { .timeline-item { padding: 1.5rem 1rem 0 0; } }
+  .timeline-anchor { position: absolute; top: 0; left: 0; width: 8px; height: 8px; background-color: var(--color-ocre); }
+  .timeline-year { font-family: var(--font-display); font-weight: 300; font-size: 1.5rem; color: var(--color-ocre); margin-top: 0.5rem; font-variation-settings: 'opsz' 60, 'wght' 300; }
+  @media (min-width: 1024px) { .timeline-year { font-size: 1.75rem; margin-top: 1rem; } }
+  .timeline-title { font-family: var(--font-display); font-weight: 400; font-size: 1.125rem; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .timeline-body { font-size: 0.875rem; line-height: 1.6; color: var(--color-shadow); margin: 0; max-width: 32ch; }
+  .about-office { background-color: var(--color-paper); }
+  .about-office-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .about-office-grid { grid-template-columns: 7fr 5fr; gap: 4rem; } }
+  .about-office-image-wrap { overflow: hidden; border-radius: var(--radius-sm); background-color: var(--color-dust); }
+  .about-office-image { width: 100%; height: auto; display: block; }
+  .about-office-text { display: flex; flex-direction: column; gap: 1rem; }
+  .about-office-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 18ch; }
+  @media (min-width: 1024px) { .about-office-heading { font-size: 2rem; } }
+  .about-team { background-color: var(--color-limestone); }
+  .about-team-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .about-team-heading { font-family: var(--font-display); font-weight: 300; font-size: 1.75rem; line-height: 1.1; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 144, 'wght' 300; }
+  @media (min-width: 1024px) { .about-team-heading { font-size: 2.5rem; } }
+  .about-team-intro { background-color: var(--color-paper); border-left: 3px solid var(--color-ocre); padding: 1rem 1.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--color-shadow); max-width: none; }
+  .todo-tag { color: var(--color-ocre); font-weight: 500; letter-spacing: 0.02em; }
+  .about-team-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+  @media (min-width: 640px) { .about-team-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .about-team-grid { grid-template-columns: repeat(3, 1fr); } }
+  .about-team-card { margin: 0; }
+  .about-team-portrait-wrap { aspect-ratio: 4/5; background-color: var(--color-dust); overflow: hidden; border-radius: var(--radius-sm); }
+  .about-team-portrait { width: 100%; height: 100%; object-fit: cover; }
+  .about-team-caption { padding-top: 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+  .team-name { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .team-role { font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; color: var(--color-ocre); text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
+  .team-langs { font-family: var(--font-sans); font-size: 0.8125rem; color: var(--color-shadow); margin: 0; }
+  .about-method { background-color: var(--color-ink); color: var(--color-limestone); padding-block: 6rem; }
+  @media (min-width: 1024px) { .about-method { padding-block: 8rem; } }
+  .about-method-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .about-method-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--color-limestone); margin: 0; }
+  @media (min-width: 1024px) { .about-method-heading { font-size: 2.5rem; } }
+  .about-method-intro { font-size: 1.0625rem; line-height: 1.6; color: var(--color-limestone); opacity: 0.9; max-width: 60ch; }
+  .about-method-grid { display: grid; grid-template-columns: 1fr; gap: 2.5rem; }
+  @media (min-width: 768px) { .about-method-grid { grid-template-columns: repeat(2, 1fr); gap: 3rem; } }
+  .about-method-card { display: flex; flex-direction: column; gap: 1rem; }
+  .about-method-numeral { font-family: var(--font-display); font-weight: 300; font-size: 3rem; line-height: 1; color: var(--color-ocre); font-variation-settings: 'opsz' 144, 'wght' 300; }
+  .about-method-rule { background-color: var(--color-ocre); }
+  .about-method-card-title { font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--color-limestone); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .about-method-card-body { font-size: 1rem; line-height: 1.65; color: var(--color-limestone); margin: 0; max-width: 60ch; opacity: 0.92; }
+  .about-coop { background-color: var(--color-limestone); }
+  .about-coop-inner { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .about-coop-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--color-ink); margin: 0; max-width: 28ch; }
+  @media (min-width: 1024px) { .about-coop-heading { font-size: 2.25rem; } }
+  .about-coop-inner p { font-size: 1.0625rem; line-height: 1.65; color: var(--color-ink); }
+  .about-anchoring { background-color: var(--color-paper); }
+  .about-anchoring-header { display: flex; flex-direction: column; gap: 1rem; margin-block-end: 3rem; }
+  .about-anchoring-heading { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; color: var(--color-ink); margin: 0; }
+  @media (min-width: 1024px) { .about-anchoring-heading { font-size: 2rem; } }
+  .about-anchoring-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+  @media (min-width: 768px) { .about-anchoring-grid { grid-template-columns: repeat(2, 1fr); } }
+  .about-anchoring-block { display: flex; flex-direction: column; gap: 0.75rem; }
+  .about-anchoring-block-title { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: var(--color-ink); margin: 0; font-variation-settings: 'opsz' 60, 'wght' 400; }
+  .about-anchoring-block p { font-size: 0.9375rem; line-height: 1.6; color: var(--color-ink); }
+  .about-anchoring-todo { background-color: var(--color-pure); border-left: 3px solid var(--color-ocre); padding: 0.75rem 1rem; font-size: 0.8125rem !important; color: var(--color-shadow) !important; line-height: 1.5 !important; }
+</style>

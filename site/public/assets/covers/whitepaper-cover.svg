@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" role="img" aria-label="Whitepaper: Invertir en inmuebles en la Comunidad Valenciana">
+  <title>Whitepaper · Invertir en inmuebles en la Comunidad Valenciana</title>
+  
+  <!-- Achtergrond: kalksteen-wit -->
+  <rect width="1200" height="1600" fill="#F5F1EA"/>
+  
+  <!-- Bovenste typografische rand: dunne goud-oker rule + eyebrow-tekst -->
+  <g font-family="'Inter', system-ui, -apple-system, sans-serif">
+    <!-- Eyebrow boven -->
+    <text x="100" y="160" font-size="22" font-weight="500" fill="#B8893E" letter-spacing="3.5">
+      GUÍA DESCARGABLE · 2026
+    </text>
+    <!-- Goud-oker rule onder eyebrow -->
+    <line x1="100" y1="195" x2="240" y2="195" stroke="#B8893E" stroke-width="2"/>
+  </g>
+  
+  <!-- Hoofdtitel: Fraunces serif (productie); fallback Georgia bij ontbrekende font -->
+  <g font-family="'Fraunces', 'Crimson Pro', Georgia, 'Times New Roman', serif" fill="#0E1E3A">
+    <!-- Titel — ruimt 4 regels tot beneden -->
+    <text x="100" y="380" font-size="92" font-weight="300" letter-spacing="-1.5">Invertir</text>
+    <text x="100" y="478" font-size="92" font-weight="300" letter-spacing="-1.5">en inmuebles</text>
+    <text x="100" y="576" font-size="92" font-weight="300" letter-spacing="-1.5">en la Comunidad</text>
+    <text x="100" y="674" font-size="92" font-weight="300" letter-spacing="-1.5">Valenciana.</text>
+  </g>
+  
+  <!-- Ondertitel — sans, regular, schaduw-grijs/inktblauw -->
+  <g font-family="'Inter', system-ui, -apple-system, sans-serif" fill="#0E1E3A">
+    <text x="100" y="780" font-size="28" font-weight="400" opacity="0.78">
+      Una guía jurídica, fiscal y práctica
+    </text>
+    <text x="100" y="820" font-size="28" font-weight="400" opacity="0.78">
+      para inversores extranjeros.
+    </text>
+  </g>
+  
+  <!-- Architectonische marker (typografisch — geen pictogram).
+       Romeinse "I" als index, zoals diensten op de site, in goud-oker. -->
+  <g font-family="'Fraunces', 'Crimson Pro', Georgia, serif" fill="#B8893E">
+    <text x="100" y="1130" font-size="200" font-weight="300" letter-spacing="-2">I</text>
+  </g>
+  <line x1="100" y1="1175" x2="180" y2="1175" stroke="#B8893E" stroke-width="2"/>
+  
+  <!-- Detail-tekst onder Romeinse marker -->
+  <g font-family="'Inter', system-ui, -apple-system, sans-serif" fill="#0E1E3A">
+    <text x="100" y="1220" font-size="20" font-weight="500" letter-spacing="2.5" opacity="0.9">
+      EDICIÓN PRIMERA · ESPAÑOL · ENGLISH · NEDERLANDS
+    </text>
+  </g>
+  
+  <!-- Onderste typografische compositie: logo + uitgever-attributie -->
+  <g font-family="'Inter', system-ui, -apple-system, sans-serif" fill="#0E1E3A">
+    <!-- Klein L&M-logotype als tekst -->
+    <text x="100" y="1450" font-size="46" font-weight="700" letter-spacing="2">L &amp; M</text>
+    <text x="100" y="1490" font-size="18" font-weight="400" letter-spacing="3" opacity="0.7">
+      LÓPEZ &amp; MORA · ASESORES
+    </text>
+    <text x="100" y="1520" font-size="14" font-weight="400" letter-spacing="1" opacity="0.55">
+      Picassent · Comunidad Valenciana · desde 2000
+    </text>
+  </g>
+  
+  <!-- Onderste rand: dunne goud-oker rule -->
+  <line x1="100" y1="1550" x2="1100" y2="1550" stroke="#B8893E" stroke-width="1" opacity="0.6"/>
+  
+  <!-- Bewuste asymmetrische marginalium rechts: paginanummering-stijl -->
+  <g font-family="'Inter', system-ui, -apple-system, sans-serif" fill="#6E6A60">
+    <text x="1100" y="160" font-size="16" font-weight="400" letter-spacing="2" text-anchor="end">
+      WP · 01 / 2026
+    </text>
+  </g>
+</svg>

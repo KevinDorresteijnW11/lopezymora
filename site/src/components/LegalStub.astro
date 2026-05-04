@@ -1,0 +1,238 @@
+---
+/**
+ * Legal-stub — herbruikbare component voor utility-pagina's
+ * (Aviso legal, Privacybeleid, Cookiebeleid, DPA) waarvan de definitieve
+ * tekst door Compliance-agent wordt geleverd. Bij livegang vervangen.
+ *
+ * Concept §3.9: deze pagina's worden niet inhoudelijk uitgewerkt in copy.
+ */
+import { SITE } from '../data/site';
+import type { Lang } from '../data/i18n';
+
+interface Props {
+  lang?: Lang;
+  /** Type document — bepaalt eyebrow + ankertekst */
+  type: 'aviso-legal' | 'privacy' | 'cookies' | 'dpa';
+  /** H1 voor deze stub */
+  heading: string;
+  /** Korte intro voor bovenaan */
+  intro: string;
+  /** Optionele lijst van onderwerpen die hierin moeten komen */
+  topics?: string[];
+  /** Compliance-agent specifieke aanwijzingen */
+  complianceNote: string;
+}
+
+const { type, heading, intro, topics, complianceNote } = Astro.props;
+
+const eyebrowMap: Record<Props['type'], string> = {
+  'aviso-legal': 'Aviso legal · LSSI-CE',
+  privacy: 'Privacybeleid · RGPD',
+  cookies: 'Cookiebeleid · AEPD',
+  dpa: 'Verwerkersovereenkomst · RGPD',
+};
+---
+
+<section class="legal-stub">
+  <div class="container">
+    <div class="legal-stub-inner">
+      <p class="eyebrow">{eyebrowMap[type]}</p>
+      <span class="rule-ocre rule-ocre--wide" aria-hidden="true"></span>
+      <h1 class="legal-stub-h1">{heading}</h1>
+      <p class="legal-stub-intro">{intro}</p>
+
+      <div class="legal-stub-todo" role="note">
+        <p class="legal-stub-todo-title">
+          <strong>Te leveren door Compliance-agent vóór livegang.</strong>
+        </p>
+        <p>{complianceNote}</p>
+        {topics && (
+          <>
+            <p class="legal-stub-todo-list-intro">
+              Onderwerpen die in dit document opgenomen moeten worden:
+            </p>
+            <ul class="legal-stub-todo-list">
+              {topics.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
+      {type === 'cookies' && (
+        <div class="legal-stub-cookie-controls">
+          <h2 class="legal-stub-h2">Uw cookie-keuze herzien</h2>
+          <p>
+            Klik op onderstaande knop om uw eerder gemaakte cookie-keuze opnieuw in te stellen.
+            De cookieconsent-banner verschijnt onderaan de pagina, waar u alle of alleen de
+            strikt noodzakelijke cookies kunt accepteren.
+          </p>
+          <button type="button" class="btn btn-primary legal-stub-cookie-btn" data-cookie-action="reset">
+            Cookie-keuze opnieuw maken
+          </button>
+        </div>
+      )}
+
+      <h2 class="legal-stub-h2">Bedrijfsgegevens (LSSI-CE)</h2>
+      <dl class="legal-stub-dl">
+        <div class="legal-stub-row"><dt>Bedrijfsnaam</dt><dd>{SITE.name}</dd></div>
+        <div class="legal-stub-row"><dt>Adres</dt><dd>{SITE.address.streetAddress}, {SITE.address.postalCode} {SITE.address.addressLocality}, {SITE.address.addressRegion}, Spanje</dd></div>
+        <div class="legal-stub-row"><dt>Telefoon</dt><dd><a href={SITE.phoneHref}>{SITE.phone}</a></dd></div>
+        <div class="legal-stub-row"><dt>E-mail</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+        <div class="legal-stub-row"><dt>NIF / CIF</dt><dd>{SITE.legal.cif}</dd></div>
+        <div class="legal-stub-row"><dt>Handelsregister</dt><dd>{SITE.legal.handelsregister}</dd></div>
+        <div class="legal-stub-row"><dt>Cooperativa Valenciana</dt><dd>{SITE.legal.cooperativaNumber}</dd></div>
+      </dl>
+
+      <p class="legal-stub-back">
+        <a href={`/${Astro.props.lang || 'nl'}/`}>← Terug</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal-stub {
+    background-color: var(--color-limestone);
+    padding-block: 5rem;
+  }
+  @media (min-width: 1024px) { .legal-stub { padding-block: 8rem; } }
+  .legal-stub-inner {
+    max-width: 760px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .legal-stub-h1 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    margin: 1rem 0 0.5rem 0;
+    font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50;
+  }
+  @media (min-width: 1024px) { .legal-stub-h1 { font-size: 3rem; } }
+  .legal-stub-intro {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    max-width: 60ch;
+  }
+  .legal-stub-h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--color-ink);
+    margin-top: 2rem;
+    font-variation-settings: 'opsz' 60, 'wght' 400;
+  }
+
+  .legal-stub-todo {
+    background-color: var(--color-paper);
+    border: 2px dashed var(--color-ocre);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .legal-stub-todo-title {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ocre);
+    margin: 0;
+  }
+  .legal-stub-todo p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .legal-stub-todo-list-intro {
+    margin-top: 0.5rem;
+    font-weight: 500;
+  }
+  .legal-stub-todo-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .legal-stub-todo-list li {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .legal-stub-dl {
+    background-color: var(--color-paper);
+    border: 1px solid var(--color-dust);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .legal-stub-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-dust);
+  }
+  @media (min-width: 640px) { .legal-stub-row { grid-template-columns: 1fr 2fr; gap: 1rem; } }
+  .legal-stub-row:last-child { border-bottom: 0; }
+  .legal-stub-row dt {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--color-ocre);
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .legal-stub-row dd {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .legal-stub-back {
+    margin-top: 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .legal-stub-cookie-controls {
+    background-color: var(--color-paper);
+    border: 1px solid var(--color-dust);
+    border-radius: var(--radius-sm);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .legal-stub-cookie-controls .legal-stub-h2 {
+    margin-top: 0;
+  }
+  .legal-stub-cookie-controls p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .legal-stub-cookie-btn {
+    align-self: flex-start;
+  }
+</style>

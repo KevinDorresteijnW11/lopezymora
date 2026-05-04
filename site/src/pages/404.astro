@@ -1,0 +1,112 @@
+---
+/**
+ * 404 — bewust ontworpen foutpagina. Toont in NL bij default; voor taal-specifieke 404
+ * kunnen later /[lang]/404 routes worden toegevoegd.
+ */
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  lang="nl"
+  title="Pagina niet gevonden"
+  description="Deze pagina bestaat niet — of niet meer. Drie wegen verder."
+  pathname="404/"
+  noindex={true}
+  ogImage="og-01-homepage.png"
+>
+  <section class="error-page">
+    <div class="container">
+      <div class="error-inner">
+        <p class="eyebrow">404</p>
+        <span class="rule-ocre rule-ocre--wide" aria-hidden="true"></span>
+        <h1 class="error-h1">Deze pagina bestaat niet — of niet meer.</h1>
+        <p class="error-body">
+          U volgt een link die naar een verplaatste of verwijderde pagina wijst. Drie wegen verder:
+        </p>
+        <div class="error-options">
+          <a href="/nl/" class="error-option">
+            <span class="error-option-title">Naar de homepage</span>
+            <span class="error-option-desc">Zie wat López &amp; Mora doet, in vier talen.</span>
+          </a>
+          <a href="/nl/diensten/" class="error-option">
+            <span class="error-option-title">Naar de diensten</span>
+            <span class="error-option-desc">Elf disciplines, één kantoor.</span>
+          </a>
+          <a href="/nl/contact/" class="error-option">
+            <span class="error-option-title">Naar contact</span>
+            <span class="error-option-desc">Wij wijzen u snel naar de juiste pagina of persoon.</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .error-page {
+    background-color: var(--color-limestone);
+    padding-block: 6rem;
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+  }
+  @media (min-width: 1024px) { .error-page { padding-block: 10rem; } }
+  .error-inner {
+    max-width: 760px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .error-h1 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    margin: 0;
+    max-width: 22ch;
+    font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50;
+  }
+  @media (min-width: 1024px) { .error-h1 { font-size: 3rem; } }
+  .error-body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .error-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  @media (min-width: 768px) { .error-options { grid-template-columns: repeat(3, 1fr); } }
+  .error-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background-color: var(--color-paper);
+    border: 1px solid var(--color-dust);
+    border-radius: var(--radius-sm);
+    background-image: none;
+    background-size: auto;
+    color: var(--color-ink);
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  .error-option:hover, .error-option:focus-visible { border-color: var(--color-ink); }
+  .error-option-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+    font-variation-settings: 'opsz' 60, 'wght' 400;
+  }
+  .error-option-desc {
+    font-size: 0.875rem;
+    color: var(--color-shadow);
+    line-height: 1.5;
+  }
+</style>

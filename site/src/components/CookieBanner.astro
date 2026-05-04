@@ -1,0 +1,173 @@
+---
+import { I18N, type Lang, PATH_SEGMENTS } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = I18N[lang];
+const cookieHref = `/${lang}/${PATH_SEGMENTS[lang].cookiebeleid}/`;
+---
+
+<div class="cookie-banner" id="cookie-banner" hidden role="dialog" aria-labelledby="cookie-banner-title" aria-describedby="cookie-banner-desc">
+  <div class="cookie-banner-content">
+    <p id="cookie-banner-title" class="cookie-banner-heading">{t.cookieInstellingen}</p>
+    <p id="cookie-banner-desc" class="cookie-banner-text">
+      {t.cookieText}
+      <a href={cookieHref} class="cookie-banner-link">{t.cookieLeesBeleid}</a>
+    </p>
+    <div class="cookie-banner-actions">
+      <button type="button" class="btn btn-primary" data-cookie-action="accept-all">
+        {t.cookieAccepteer}
+      </button>
+      <button type="button" class="btn btn-ghost" data-cookie-action="reject-non-essential">
+        {t.cookieWeiger}
+      </button>
+      <button type="button" class="cookie-banner-pref-link" data-cookie-action="open-preferences">
+        {t.cookieVoorkeuren}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--color-paper);
+    border-block-start: 1px solid var(--color-dust);
+    padding: 1.5rem 1.5rem 1.5rem;
+    z-index: 60;
+    box-shadow: 0 -4px 20px -8px rgba(14, 30, 58, 0.08);
+  }
+  .cookie-banner[hidden] { display: none; }
+
+  .cookie-banner-content {
+    max-width: var(--container-section);
+    margin-inline: auto;
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1024px) {
+    .cookie-banner-content {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2rem;
+    }
+  }
+
+  .cookie-banner-heading {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ocre);
+    margin: 0;
+    max-width: none;
+  }
+  .cookie-banner-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    margin: 0;
+    max-width: 65ch;
+  }
+  .cookie-banner-link {
+    font-weight: 500;
+  }
+
+  .cookie-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .cookie-banner-actions .btn {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .cookie-banner-pref-link {
+    background: none;
+    border: 0;
+    padding: 0.5rem 0.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--color-logo);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .cookie-banner-pref-link:hover { color: var(--color-ink); }
+
+</style>
+
+<script>
+  // Cookieconsent-logica — concept B10 + AEPD-richtlijn.
+  // Plausible-only = geen tracking-cookies, dus banner is technisch optioneel.
+  // We tonen hem toch als best-practice + voor het geval later GA4/marketing wordt toegevoegd.
+  const CONSENT_KEY = 'lm-cookie-consent-v1';
+  type Consent = { strict: true; functional: boolean; marketing: boolean; ts: number };
+
+  // Na keuze: banner permanent verbergen (geen strip onderaan).
+  // Herzien kan via de "[data-cookie-action='reopen']"-knop op de Cookiebeleid-pagina.
+  const banner = document.getElementById('cookie-banner');
+
+  function readConsent(): Consent | null {
+    try {
+      const raw = localStorage.getItem(CONSENT_KEY);
+      return raw ? (JSON.parse(raw) as Consent) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeConsent(c: Consent) {
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify(c));
+    } catch {
+      // localStorage geblokkeerd of vol — banner blijft openstaan, geen blocker
+    }
+  }
+
+  function showBanner() { if (banner) banner.hidden = false; }
+  function hideBanner() { if (banner) banner.hidden = true; }
+
+  function init() {
+    if (readConsent()) hideBanner();
+    else showBanner();
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    // Doorzoek voorouders voor data-cookie-action (button-tekst kan target zijn)
+    const trigger = target?.closest?.('[data-cookie-action]') as HTMLElement | null;
+    const action = trigger?.dataset?.cookieAction;
+    if (!action) return;
+
+    if (action === 'accept-all') {
+      writeConsent({ strict: true, functional: true, marketing: true, ts: Date.now() });
+      hideBanner();
+    } else if (action === 'reject-non-essential') {
+      writeConsent({ strict: true, functional: false, marketing: false, ts: Date.now() });
+      hideBanner();
+    } else if (action === 'reopen' || action === 'open-preferences' || action === 'reset') {
+      // Reset wist bestaande keuze (voor herzien-flow vanaf Cookiebeleid).
+      if (action === 'reset') {
+        try { localStorage.removeItem(CONSENT_KEY); } catch {}
+      }
+      showBanner();
+      // Scroll naar onder zodat banner zichtbaar is
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+  });
+
+  init();
+</script>

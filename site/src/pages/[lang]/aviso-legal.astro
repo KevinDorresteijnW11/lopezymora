@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import LegalStub from '../../components/LegalStub.astro';
+import { LANGS, I18N, type Lang } from '../../data/i18n';
+
+export async function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = I18N[lang];
+const titles: Record<Lang, string> = { nl: 'Aviso legal', es: 'Aviso legal', ca: 'Avís legal', en: 'Legal notice' };
+---
+
+<Layout
+  lang={lang}
+  title={titles[lang]}
+  description="LSSI-CE wettelijke vermeldingen."
+  pathname="aviso-legal/"
+  noindex={true}
+  ogImage="og-01-homepage.png"
+>
+  <div class="container" style="padding-top:2rem;">
+    <Breadcrumb items={[{ label: t.home, href: `/${lang}/` }, { label: titles[lang] }]} />
+  </div>
+  <LegalStub
+    lang={lang}
+    type="aviso-legal"
+    heading={titles[lang]}
+    intro="Wettelijke vermeldingen conform de Spaanse e-commerce/dienstenwet (LSSI-CE) en aanverwante regelgeving."
+    complianceNote="Compliance-agent levert volledige tekst conform LSSI-CE."
+    topics={['Identificatie van de aanbieder', 'Cooperativa-registratie', 'Doel en gebruik website', 'IP-bepalingen', 'Aansprakelijkheidsuitsluiting', 'Toepasselijk recht']}
+  />
+</Layout>
