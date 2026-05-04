@@ -30,6 +30,12 @@ logo-pared.png
 .vscode/
 Thumbs.db
 
+# Dev-tooling (Claude Preview tool, lokale launch-config)
+.claude/
+
+# Handmatig opgeslagen kopieën van assets die al in site/public/assets/ staan
+Websiteafbeeldingen/
+
 # Environment vars
 .env
 .env.local
